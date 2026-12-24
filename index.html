@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کتب سلسلہ حضوریہ کمالیہ — مکتبۂ علومِ تصوف و معرفت</title>
+  <script>
+    (function () {
+      try {
+        var t = window.localStorage.getItem('khk_theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#245744">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="کتب سلسلہ">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Notice Bar -->
+  <div id="noticeBar" class="notice-bar">
+    <svg class="ico ico-sm ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <span id="noticeBarText">خوش آمدید — کتب سلسلہ حضوریہ کمالیہ، مکتبۂ علومِ تصوف و معرفت</span>
+  </div>
+
+  <!-- =========================================================
+       LOGIN / REGISTRATION SCREEN
+       ========================================================= -->
+  <section id="authSection" class="auth-wrap">
+    <div class="auth-topbar">
+      <button type="button" class="btn btn-outline btn-sm" id="authThemeBtn" onclick="toggleTheme()" aria-label="تھیم تبدیل کریں">
+        <span id="authThemeIcon"></span>
+        <span id="authThemeLabel">ڈارک</span>
+      </button>
+    </div>
+
+    <div id="authDemoBanner" class="demo-banner">
+      <strong>لائیو ڈیزائن پری ویو:</strong> نیچے موجود ڈیمو بٹن سے بطور قاری یا ایڈمن لاگ اِن کر کے انٹرفیس، لائٹ و ڈارک تھیم، SVG آئیکونز اور قلمی اسکرین کا جائزہ لے سکتے ہیں۔
+    </div>
+
+    <div class="auth-header">
+      <img class="auth-logo" src="data:image/webp;base64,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" alt="سلسلہ حضوریہ کمالیہ لوگو" width="132" height="132" />
+      <h1>کتب سلسلہ حضوریہ کمالیہ</h1>
+      <div class="auth-subtitle">مکتبۂ علومِ تصوف و معرفت</div>
+      <div class="ornament-divider" aria-hidden="true">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div id="loginCard" class="card auth-card">
+      <h2>
+        <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+        <span>مکتبہ میں داخل ہوں</span>
+      </h2>
+
+      <div id="loginAlert" class="form-alert" role="alert"></div>
+
+      <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" novalidate>
+        <div class="form-group">
+          <label for="loginPhone">موبائل نمبر</label>
+          <input type="tel" id="loginPhone" class="form-control num" inputmode="numeric" autocomplete="username" maxlength="13" placeholder="9876543210" />
+          <div class="field-hint">10 ہندسوں کا بھارتی موبائل نمبر (6، 7، 8 یا 9 سے شروع)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass">پاسورڈ</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" class="form-control" autocomplete="current-password" placeholder="اپنا پاسورڈ درج کریں" />
+            <button type="button" class="pass-toggle" id="loginPassToggle" onclick="togglePass('loginPass', 'loginPassToggle')" aria-label="پاسورڈ دکھائیں یا چھپائیں">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          <span>داخل ہوں</span>
+        </button>
+      </form>
+
+      <div id="demoQuickBtns" class="hidden" style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="demoLogin('admin')">ڈیمو ایڈمن</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="demoLogin('reader')">ڈیمو قاری</button>
+      </div>
+
+      <div class="auth-links">
+        <a href="javascript:void(0)" onclick="showAuthView('register')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          <span>نئے صارف کی رجسٹریشن</span>
+        </a>
+        <a href="javascript:void(0)" class="muted" onclick="forgotPasswordHelp()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span>پاسورڈ بھول گئے؟</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Registration Request Card -->
+    <div id="registerCard" class="card auth-card hidden">
+      <h2>
+        <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span>نئے صارف کی رجسٹریشن درخواست</span>
+      </h2>
+
+      <div id="regAlert" class="form-alert" role="alert"></div>
+
+      <form id="registerForm" onsubmit="event.preventDefault(); handleRegister();" novalidate>
+        <div class="form-group">
+          <label for="regName">مکمل نام</label>
+          <input type="text" id="regName" class="form-control" autocomplete="name" placeholder="آپ کا اسمِ گرامی" />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">موبائل نمبر</label>
+          <input type="tel" id="regPhone" class="form-control num" inputmode="numeric" maxlength="13" placeholder="9876543210" />
+          <div class="field-hint">10 ہندسوں کا بھارتی موبائل نمبر</div>
+        </div>
+        <div class="form-group">
+          <label for="regPass">پاسورڈ منتخب کریں</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPass" class="form-control" autocomplete="new-password" placeholder="کم از کم 8 حروف اور اعداد" />
+            <button type="button" class="pass-toggle" id="regPassToggle" onclick="togglePass('regPass', 'regPassToggle')" aria-label="پاسورڈ دکھائیں یا چھپائیں">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="field-hint">کم از کم 8 حروف ہوں اور انگریزی حرف و عدد دونوں شامل ہوں</div>
+        </div>
+        <div class="form-group">
+          <label for="regPassConfirm">پاسورڈ کی تصدیق کریں</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPassConfirm" class="form-control" autocomplete="new-password" placeholder="وہی پاسورڈ دوبارہ درج کریں" />
+            <button type="button" class="pass-toggle" id="regPassConfirmToggle" onclick="togglePass('regPassConfirm', 'regPassConfirmToggle')" aria-label="تصدیقی پاسورڈ دکھائیں یا چھپائیں">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regCity">شہر یا رجسٹریشن کا مقصد (اختیاری)</label>
+          <input type="text" id="regCity" class="form-control" placeholder="مثلاً: اورنگ آباد - تحقیقی مطالعہ" />
+        </div>
+        <button type="submit" id="regSubmitBtn" class="btn btn-primary" style="width:100%;">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+          <span>درخواست جمع کریں</span>
+        </button>
+      </form>
+
+      <div class="auth-links" style="justify-content:center;">
+        <a href="javascript:void(0)" onclick="showAuthView('login')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>واپس لاگ اِن اسکرین پر جائیں</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APP SHELL (Authenticated)
+       ========================================================= -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-box">
+          <img class="header-logo" src="data:image/webp;base64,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" alt="سلسلہ حضوریہ کمالیہ" width="52" height="52" />
+          <div>
+            <div class="brand-title">کتب سلسلہ حضوریہ کمالیہ</div>
+            <div class="brand-sub">مکتبۂ علومِ تصوف و معرفت</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" id="desktopNav" aria-label="بنیادی نیویگیشن">
+          <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>ہوم</span>
+          </button>
+          <button class="nav-btn" data-tab="library" onclick="switchTab('library')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>کتب خانہ</span>
+          </button>
+          <button class="nav-btn" data-tab="qalmi" onclick="switchTab('qalmi')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+            <span>قلمی مخطوطات</span>
+          </button>
+          <button class="nav-btn" data-tab="request" onclick="switchTab('request')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>فرمائشِ کتب</span>
+          </button>
+          <button class="nav-btn hidden" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>ایڈمن پینل</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="user-chip" id="headerUserChip" onclick="switchTab('account')" style="cursor:pointer;" aria-label="میرا اکاؤنٹ">
+            <svg class="ico ico-sm ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="headerUserName">قاری</span>
+            <span class="role-tag" id="headerUserRole"></span>
+          </button>
+          <button class="btn btn-outline btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="ڈارک یا لائٹ موڈ">
+            <span id="themeIcon"></span>
+            <span id="themeLabel">ڈارک</span>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="handleLogout()" aria-label="لاگ آؤٹ">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: HOME (Phase 4 Redesign) -->
+      <section id="tab-home">
+        <div class="welcome-banner">
+          <div>
+            <h1>خوش آمدید، <span id="welcomeUserName">قاری</span></h1>
+            <p>علومِ تصوف، معرفت اور اکابر مشائخ کے علمی و روحانی ذخیرے کا مطالعہ کیجیے۔</p>
+          </div>
+          <div class="stats-strip">
+            <div class="stat-box"><span class="big" id="stBooks">0</span><span class="lbl">تصوف کتب</span></div>
+            <div class="stat-box"><span class="big" id="stCenturies">0</span><span class="lbl">صدیاں و زمرے</span></div>
+            <div class="stat-box"><span class="big" id="stAuthors">0</span><span class="lbl">مشائخ و مصنفین</span></div>
+            <div class="stat-box"><span class="big" id="stQalmi">0</span><span class="lbl">قلمی مخطوطات</span></div>
+          </div>
+        </div>
+
+        <!-- Quick Search Bar -->
+        <div class="card home-search-card">
+          <label for="homeSearchInput" style="display:block;font-size:20px;color:var(--primary);font-weight:700;margin-bottom:4px;">اپنی مطلوبہ کتاب تلاش کریں</label>
+          <div class="home-search-row">
+            <div class="search-input-wrap">
+              <svg class="ico search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+              <input type="text" id="homeSearchInput" class="form-control" placeholder="کتاب، مصنف یا شیخ کا نام لکھیں (مثلاً: کشف المحجوب، گیسودراز، مکتوبات)..." onkeydown="if(event.key==='Enter') homeQuickSearch();" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="homeQuickSearch()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+              <span>تلاش کریں</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hijri Century Navigation -->
+        <div class="section-head">
+          <h2>
+            <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span>صدی وار کتب خانہ</span>
+          </h2>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('library')">تمام کتب دیکھیں</button>
+        </div>
+        <div id="centuryCards" class="century-grid"></div>
+
+        <!-- Sheikh & Author Directory -->
+        <div class="section-head">
+          <h2>
+            <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>مشائخ و مصنفین (<span id="shaykhTotalCount" class="num">0</span>)</span>
+          </h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="shaykhSearchInput" class="form-control" style="max-width:250px;padding:6px 12px;font-size:15px;" placeholder="شیخ یا مصنف تلاش کریں..." oninput="renderShaykhDirectory()" />
+            <button type="button" class="btn btn-outline btn-sm" id="shaykhToggleBtn" onclick="toggleAllShaykhs()">مکمل فہرست</button>
+          </div>
+        </div>
+        <div id="shaykhGrid" class="shaykh-grid"></div>
+
+        <!-- Recently Added Books -->
+        <div id="newlyAddedSection" class="hidden">
+          <div class="section-head">
+            <h2>
+              <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="9" x2="15" y1="10" y2="10"/></svg>
+              <span>حالیہ شامل کردہ کتب</span>
+            </h2>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('library')">مزید کتب</button>
+          </div>
+          <div id="newlyAddedGrid" class="book-grid"></div>
+        </div>
+
+        <!-- Popular / Most Read Books (Shown only when reliable read count > 0 exists) -->
+        <div id="popularSection" class="hidden">
+          <div class="section-head">
+            <h2>
+              <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>کثیر المطالعہ کتب</span>
+            </h2>
+          </div>
+          <div id="popularBooksGrid" class="book-grid"></div>
+        </div>
+
+        <!-- Recently Read Books -->
+        <div id="recentSection" class="hidden">
+          <div class="section-head">
+            <h2>
+              <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>آخری مطالعہ شدہ کتب</span>
+            </h2>
+          </div>
+          <div id="recentBooksGrid" class="book-grid"></div>
+        </div>
+
+        <!-- Archival Manuscript Spotlight & Book Request CTA -->
+        <div class="spotlight-grid">
+          <div class="archival-spotlight">
+            <div>
+              <h3>
+                <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                <span>قلمی مخطوطات کا خصوصی ذخیرہ</span>
+              </h3>
+              <p style="color:var(--text-muted);margin:6px 0 0;font-size:16px;">نایاب قلمی نسخوں اور بیاضوں کا محفوظ علمی گوشہ، جو منتظم کی خصوصی اجازت سے مشروط ہے۔</p>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="badge">کل مخطوطات: <span id="homeQalmiCount" class="num">0</span></span>
+              <button type="button" class="btn btn-gold btn-sm" onclick="switchTab('qalmi')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>قلمی سیکشن کھولیں</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <h3 style="font-size:23px;color:var(--primary);display:flex;align-items:center;gap:8px;">
+                <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>مطلوبہ کتاب موجود نہیں؟</span>
+              </h3>
+              <p style="color:var(--text-muted);margin:6px 0 0;font-size:16px;">اگر آپ سلسلہ یا تصوف کی کوئی خاص کتاب پڑھنا چاہتے ہیں تو فرمائش درج کیجیے۔</p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('request')">فرمائشِ کتب کا فارم کھولیں</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIBRARY -->
+      <section id="tab-library" class="hidden">
+        <div class="card search-panel">
+          <div class="form-group" style="margin:0;">
+            <label for="searchInput">کتاب یا مصنف تلاش کریں</label>
+            <input type="text" id="searchInput" class="form-control" placeholder="مثلاً: کشف المحجوب، گیسودراز، مکتوبات..." oninput="applyFilters()" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="centurySelect">ہجری صدی / زمرہ</label>
+            <select id="centurySelect" class="form-control" onchange="onCenturyChange()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="authorSelect">شیخ / مصنف</label>
+            <select id="authorSelect" class="form-control" onchange="applyFilters()"></select>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" id="favFilterBtn" onclick="toggleFavFilter()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              <span>پسندیدہ</span>
+            </button>
+            <button class="btn btn-outline" onclick="resetFilters()">ری سیٹ</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--text-muted);font-size:16px;flex-wrap:wrap;gap:8px;">
+          <span id="libResultCount">نتائج: 0</span>
+          <span id="lastSyncText"></span>
+        </div>
+
+        <div id="booksGrid" class="book-grid"></div>
+        <div id="paginationBar" style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;"></div>
+      </section>
+
+      <!-- TAB 3: QALMI MANUSCRIPTS (Phase 5 Exclusive Archival Section) -->
+      <section id="tab-qalmi" class="hidden">
+        <div class="manuscript-banner">
+          <div>
+            <h2>
+              <svg class="ico ico-lg ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              <span>قلمی مخطوطات</span>
+            </h2>
+            <p style="margin:4px 0 0;color:var(--text-muted);font-size:16px;">آثارِ مشائخ، نایاب قلمی بیاضیں اور خصوصی تحقیقی نسخے — سرور سائیڈ اجازت سے محفوظ۔</p>
+          </div>
+          <div id="qalmiHeaderBadge"></div>
+        </div>
+
+        <div id="qalmiLockedView" class="card lock-screen hidden">
+          <svg class="manuscript-arch-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M22 104V52C22 28 42 14 60 8C78 14 98 28 98 52V104Z" fill="var(--bg-muted)" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M30 98V54C30 34 46 22 60 17C74 22 90 34 90 54V98Z" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.55"/>
+            <rect x="44" y="58" width="32" height="24" rx="4" fill="var(--primary-dark)" stroke="currentColor" stroke-width="2"/>
+            <path d="M51 58V49a9 9 0 0 1 18 0v9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="60" cy="69" r="3" fill="currentColor"/>
+          </svg>
+          <h2 style="font-size:26px;color:var(--primary);">قلمی مخطوطات تک رسائی محدود ہے</h2>
+          <p style="color:var(--text-muted);font-size:17px;margin:10px 0 18px;">
+            یہ خصوصی علمی و روحانی ذخیرہ صرف منتظم کی منظوری یافتہ محققین اور قارئین کے لیے کھلتا ہے۔
+          </p>
+
+          <div id="qalmiPendingNotice" class="form-alert success" style="text-align:center;"></div>
+
+          <div id="qalmiReqFormBox">
+            <div class="form-group" style="text-align:right;">
+              <label for="qalmiReqReason">درخواست کی وجہ یا تحقیقی تعارف</label>
+              <input type="text" id="qalmiReqReason" class="form-control" placeholder="مثلاً: سلسلہ کے قلمی نسخوں کے تحقیقی مطالعے کے لیے اجازت درکار ہے" />
+            </div>
+            <button type="button" class="btn btn-gold" onclick="requestQalmiAccess()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+              <span>اجازت کی درخواست بھیجیں</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="qalmiUnlockedView" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <input type="text" id="qalmiSearchInput" class="form-control" style="max-width:360px;" placeholder="قلمی مخطوطہ یا کاتب تلاش کریں..." oninput="renderQalmiSection()" />
+            <span id="qalmiCountLabel" style="color:var(--text-muted);font-size:15px;"></span>
+          </div>
+          <div id="qalmiGrid" class="book-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BOOK REQUEST FORM -->
+      <section id="tab-request" class="hidden">
+        <div class="card" style="max-width:620px;margin:0 auto;">
+          <h2 style="font-size:26px;color:var(--primary);margin-bottom:8px;">فرمائشِ کتب</h2>
+          <p style="color:var(--text-muted);margin-top:0;">اگر کوئی کتاب مکتبے میں موجود نہ ہو تو یہاں اس کی فرمائش درج کریں۔</p>
+          <div class="form-group">
+            <label for="reqBookTitle">کتاب کا نام</label>
+            <input type="text" id="reqBookTitle" class="form-control" placeholder="مطلوبہ کتاب کا نام لکھیں" />
+          </div>
+          <div class="form-group">
+            <label for="reqBookAuthor">مصنف / شیخ کا نام</label>
+            <input type="text" id="reqBookAuthor" class="form-control" placeholder="مصنف یا سلسلے کا نام" />
+          </div>
+          <div class="form-group">
+            <label for="reqBookNotes">مزید تفصیل (جلد، زبان وغیرہ)</label>
+            <textarea id="reqBookNotes" class="form-control" rows="3" placeholder="کوئی اضافی معلومات..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="sendBookRequest()">فرمائش جمع کریں</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: FULL-CONTROL ADMIN PANEL -->
+      <section id="tab-admin" class="hidden">
+        <div class="section-head">
+          <h2>
+            <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>ایڈمن کنٹرول پینل</span>
+          </h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openAddBookModal()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              <span>نئی کتاب شامل کریں</span>
+            </button>
+            <button class="btn btn-gold btn-sm" onclick="triggerDriveSync()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span>Drive Sync</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid" id="adminKpiGrid">
+          <div class="kpi-card"><span class="kpi-num" id="akBooks">0</span><span class="kpi-lbl">فعال کتب</span></div>
+          <div class="kpi-card"><span class="kpi-num" id="akAuthors">0</span><span class="kpi-lbl">مشائخ و مصنفین</span></div>
+          <div class="kpi-card"><span class="kpi-num" id="akCenturies">0</span><span class="kpi-lbl">صدیاں و زمرے</span></div>
+          <div class="kpi-card"><span class="kpi-num" id="akQalmi">0</span><span class="kpi-lbl">قلمی مخطوطات</span></div>
+          <div class="kpi-card"><span class="kpi-num" id="akUsers">0</span><span class="kpi-lbl">کل صارفین</span></div>
+          <div class="kpi-card"><span class="kpi-num" id="akPending">0</span><span class="kpi-lbl">زیرِ غور درخواستیں</span></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <button class="btn btn-outline btn-sm" onclick="switchAdminSub('books')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>کتب و Recycle Bin</span>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="switchAdminSub('users')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>صارفین و قلمی اجازت</span>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="switchAdminSub('requests')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>درخواستیں و فرمائشیں</span>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="switchAdminSub('settings')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>اعلان و Audit Log</span>
+          </button>
+        </div>
+
+        <!-- Admin Sub 1: Books & Recycle Bin -->
+        <div id="adm-books" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <input type="text" id="admBookSearch" class="form-control" style="max-width:340px;" placeholder="ایڈمن تلاش: کتاب یا مصنف..." oninput="renderAdminBooks()" />
+            <button class="btn btn-outline btn-sm" id="recycleToggleBtn" onclick="toggleRecycleView()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Recycle Bin (<span id="recycleCount" class="num">0</span>)</span>
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کتاب کا نام</th>
+                  <th>صدی / زمرہ</th>
+                  <th>مصنف / شیخ</th>
+                  <th>قسم</th>
+                  <th>اعمال</th>
+                </tr>
+              </thead>
+              <tbody id="admBooksBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sub 2: Users -->
+        <div id="adm-users" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:21px;">صارفین کا انتظام</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="admUserFilter" class="form-control" style="width:auto;padding:5px 12px;font-size:15px;" onchange="renderAdminUsers()">
+                <option value="">تمام صارفین</option>
+                <option value="زیرِ غور">زیرِ غور (منظوری کے منتظر)</option>
+                <option value="فعال">فعال</option>
+                <option value="معطل">معطل</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              <span>نیا صارف شامل کریں</span>
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام</th>
+                  <th>موبائل نمبر</th>
+                  <th>کردار</th>
+                  <th>حیثیت</th>
+                  <th>قلمی اجازت</th>
+                  <th>کنٹرول</th>
+                </tr>
+              </thead>
+              <tbody id="admUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sub 3: Requests -->
+        <div id="adm-requests" class="card hidden">
+          <h3 style="font-size:21px;margin-bottom:10px;">قلمی کتب کی اجازت کی درخواستیں</h3>
+          <div class="table-wrap" style="margin-bottom:22px;">
+            <table>
+              <thead><tr><th>صارف</th><th>موبائل</th><th>وجہ</th><th>حیثیت</th><th>عمل</th></tr></thead>
+              <tbody id="admQalmiReqBody"></tbody>
+            </table>
+          </div>
+          <h3 style="font-size:21px;margin-bottom:10px;">فرمائشِ کتب</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>کتاب</th><th>مصنف</th><th>صارف</th><th>حیثیت</th><th>عمل</th></tr></thead>
+              <tbody id="admBookReqBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sub 4: Settings & Audit -->
+        <div id="adm-settings" class="card hidden">
+          <h3 style="font-size:21px;margin-bottom:10px;">اعلان پٹی (Notice Bar) اور ترتیبات</h3>
+          <div class="form-group">
+            <label for="setNoticeText">اعلان پٹی کا پیغام</label>
+            <input type="text" id="setNoticeText" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="setAdminWa">ایڈمن واٹس ایپ نمبر (پاسورڈ ری سیٹ رابطے کے لیے، مثلاً 9198XXXXXXXX)</label>
+            <input type="text" id="setAdminWa" class="form-control num" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveAdminSettings()">ترتیبات محفوظ کریں</button>
+            <button class="btn btn-gold" onclick="exportAdminBackup()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>بیک اپ ڈاؤنلوڈ (JSON)</span>
+            </button>
+          </div>
+
+          <h3 style="font-size:21px;margin:24px 0 10px;">حالیہ سیکیورٹی و آڈٹ لاگ</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>وقت</th><th>فون / ایڈمن</th><th>عمل</th><th>تفصیل</th></tr></thead>
+              <tbody id="admAuditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ACCOUNT & PROFILE (Phase 8) -->
+      <section id="tab-account" class="hidden">
+        <div class="card account-card">
+          <div class="account-header">
+            <div class="account-avatar">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <h2 style="font-size:25px;color:var(--primary);" id="accName">صارف</h2>
+              <div style="color:var(--text-muted);font-size:15px;" id="accRole">قاری</div>
+            </div>
+          </div>
+
+          <div class="account-info-grid">
+            <div class="account-info-item">موبائل نمبر<strong class="num" id="accPhone">-</strong></div>
+            <div class="account-info-item">قلمی مخطوطات رسائی<strong id="accQalmi">محدود</strong></div>
+            <div class="account-info-item">محفوظ پسندیدہ کتب<strong class="num" id="accFavCount">0</strong></div>
+            <div class="account-info-item">آخری مطالعہ شدہ کتب<strong class="num" id="accRecentCount">0</strong></div>
+          </div>
+
+          <div class="account-actions">
+            <button type="button" class="btn btn-outline" onclick="switchTab('request')">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>فرمائشِ کتب</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="toggleTheme()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span>تھیم تبدیلی (لائٹ / ڈارک)</span>
+            </button>
+            <button type="button" class="btn btn-gold hidden" id="accAdminBtn" onclick="switchTab('admin')">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>ایڈمن پینل کھولیں</span>
+            </button>
+            <button type="button" class="btn btn-danger" onclick="handleLogout()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              <span>لاگ آؤٹ (خروج)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>کتب سلسلہ حضوریہ کمالیہ</strong> — مکتبۂ علومِ تصوف و معرفت</div>
+      <div style="font-size:14px;">علم و معرفت، مطالعہ و تحقیق، آثارِ مشائخ — صرف آن لائن علمی مطالعے کے لیے</div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation (Phase 8: 4 Dedicated Tabs) -->
+    <nav class="bottom-nav" aria-label="موبائل نیویگیشن">
+      <button class="bnav-item active" data-tab="home" onclick="switchTab('home')">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>ہوم</span>
+      </button>
+      <button class="bnav-item" data-tab="library" onclick="switchTab('library')">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>کتب خانہ</span>
+      </button>
+      <button class="bnav-item" data-tab="qalmi" onclick="switchTab('qalmi')">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>مخطوطات</span>
+      </button>
+      <button class="bnav-item" data-tab="account" onclick="switchTab('account')">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>اکاؤنٹ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       FULL SCREEN READ-ONLY PDF READER
+       ========================================================= -->
+  <div id="readerOverlay" class="reader-overlay">
+    <div class="reader-bar">
+      <div style="min-width:0;flex:1;">
+        <div class="reader-title" id="readerBookTitle">مطالعہ</div>
+        <div class="reader-meta-sub" id="readerBookAuthor"></div>
+      </div>
+      <div class="reader-controls">
+        <button type="button" class="reader-mode-btn active" id="rmDay" onclick="setReaderMode('day')">دن</button>
+        <button type="button" class="reader-mode-btn hide-mobile" id="rmSepia" onclick="setReaderMode('sepia')">کاغذی</button>
+        <button type="button" class="reader-mode-btn" id="rmNight" onclick="setReaderMode('night')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>رات</span>
+        </button>
+        <button type="button" class="reader-mode-btn hide-mobile" onclick="toggleReaderFullscreen()" title="فل اسکرین">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="closeReader()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          <span>بند کریں</span>
+        </button>
+      </div>
+    </div>
+    <div class="reader-stage" id="readerStage">
+      <div class="popout-shield" title="صرف آن لائن مطالعے کی اجازت ہے"></div>
+      <div class="reader-watermark" id="readerWatermark"></div>
+      <iframe id="readerIframe" allow="autoplay; fullscreen" referrerpolicy="no-referrer-when-downgrade" title="کتب ریڈر"></iframe>
+    </div>
+    <div class="reader-hint-bar">
+      <span>Esc دبا کر ریڈر بند کریں | صفحہ، زوم اور فٹ کنٹرول ریڈر ٹول بار میں دستیاب ہیں</span>
+      <span class="hide-mobile">نوٹ: عام ڈاؤنلوڈ کنٹرول محدود ہے؛ براؤزر لیول پر 100% روک تھام ممکن نہیں</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADMIN MODALS
+       ========================================================= -->
+  <div id="editBookModal" class="modal-bg">
+    <div class="modal-box">
+      <h3>
+        <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span>کتاب کا نام اور مقام تبدیل کریں</span>
+      </h3>
+      <input type="hidden" id="editBookId" />
+      <div class="form-group"><label for="editTitle">کتاب کا نام</label><input id="editTitle" class="form-control" /></div>
+      <div class="form-group"><label for="editCentury">صدی / زمرہ</label><input id="editCentury" class="form-control" /></div>
+      <div class="form-group"><label for="editAuthor">شیخ / مصنف</label><input id="editAuthor" class="form-control" /></div>
+      <div class="form-group">
+        <label for="editType">قسم</label>
+        <select id="editType" class="form-control">
+          <option value="عام">عام تصوف کتاب</option>
+          <option value="قلمی">قلمی مخطوطہ (پرمیشن والا سیکشن)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('editBookModal')">منسوخ</button>
+        <button class="btn btn-primary" onclick="submitEditBook()">محفوظ کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addBookModal" class="modal-bg">
+    <div class="modal-box">
+      <h3>
+        <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+        <span>نئی کتاب شامل کریں</span>
+      </h3>
+      <div class="form-group"><label for="addTitle">کتاب کا نام</label><input id="addTitle" class="form-control" /></div>
+      <div class="form-group"><label for="addCentury">صدی / زمرہ</label><input id="addCentury" class="form-control" value="عمومی کتبِ تصوف و سلوک" /></div>
+      <div class="form-group"><label for="addAuthor">شیخ / مصنف</label><input id="addAuthor" class="form-control" value="متفرق / عمومی" /></div>
+      <div class="form-group">
+        <label for="addType">قسم</label>
+        <select id="addType" class="form-control">
+          <option value="عام">عام تصوف کتاب</option>
+          <option value="قلمی">قلمی مخطوطہ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="addFile">طریقہ 1: PDF اپلوڈ کریں (25 MB تک)</label>
+        <input type="file" id="addFile" accept="application/pdf" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label for="addDriveLink">یا طریقہ 2: بڑی کتاب کے لیے Google Drive لنک پیسٹ کریں</label>
+        <input type="text" id="addDriveLink" class="form-control num" placeholder="https://drive.google.com/file/d/..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('addBookModal')">منسوخ</button>
+        <button class="btn btn-primary" onclick="submitAddBook()">شامل کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addUserModal" class="modal-bg">
+    <div class="modal-box">
+      <h3>
+        <svg class="ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span>نیا صارف شامل کریں</span>
+      </h3>
+      <div class="form-group"><label for="newUserName">نام</label><input id="newUserName" class="form-control" /></div>
+      <div class="form-group"><label for="newUserPhone">موبائل نمبر (10 ہندسے)</label><input id="newUserPhone" class="form-control num" maxlength="13" /></div>
+      <div class="form-group"><label for="newUserPass">پاسورڈ (کم از کم 8 حروف و اعداد)</label><input id="newUserPass" type="password" class="form-control" /></div>
+      <div class="form-group"><label for="newUserCity">شہر</label><input id="newUserCity" class="form-control" /></div>
+      <div class="form-group">
+        <label for="newUserRole">کردار</label>
+        <select id="newUserRole" class="form-control">
+          <option value="قاری">قاری</option>
+          <option value="ایڈمن">ایڈمن</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="newUserQalmi" />
+          <span>قلمی کتب کی اجازت دیں</span>
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('addUserModal')">منسوخ</button>
+        <button class="btn btn-primary" onclick="submitAddUser()">شامل کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
