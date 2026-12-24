@@ -3,7 +3,18 @@
       font-family: "Jameel Noori Nastaleeq";
       src: local("Jameel Noori Nastaleeq"),
            local("JameelNooriNastaleeq"),
-           url("https://cdn.jsdelivr.net/gh/urdufonts/jameel-noori-nastaleeq@master/JameelNooriNastaleeq.woff2") format("woff2");
+           url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff") format("woff");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Jameel Noori Nastaleeq";
+      src: local("Jameel Noori Nastaleeq"),
+           local("JameelNooriNastaleeq"),
+           url("https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff") format("woff");
+      font-weight: bold;
+      font-style: normal;
       font-display: swap;
     }
 
@@ -25,7 +36,7 @@
       --shadow-card: 0 2px 10px rgba(52, 46, 38, 0.05);
       --radius-card: 12px;
       --radius-btn: 8px;
-      --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+      --font-urdu: "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif;
       --font-arabic: "Noto Naskh Arabic", serif;
       --font-latin: "Inter", sans-serif;
     }
