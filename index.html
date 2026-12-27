@@ -2,46 +2,183 @@
 <html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>کتب سلسلہ حضوریہ کمالیہ</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#245744" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="کتب سلسلہ" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <meta name="description" content="کتبِ سلسلہ حضوریہ کمالیہ — مکتبۂ علومِ تصوف و معرفت" />
+  <title>کتبِ سلسلہ حضوریہ کمالیہ — مکتبۂ علومِ تصوف و معرفت</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #F5F0E5;
+      color: #342E26;
+      font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", system-ui, sans-serif;
     }
-    iframe {
-      display: block;
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #171D1A; color: #EEE8D9; }
+      .splash-card { background: #222C26; border-color: #39453D; }
+      .splash-sub { color: #B4AD9E; }
+      .btn-retry { background: #477A5E; color: #FFFFFF; }
+    }
+    #appFrame {
+      position: fixed;
+      inset: 0;
       width: 100%;
+      height: 100dvh;
       height: 100%;
       border: 0;
+      display: block;
+      background: transparent;
+      z-index: 1;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: inherit;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFCF5;
+      border: 1px solid #DED3BD;
+      border-top: 4px solid #245744;
+      border-radius: 14px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(24, 61, 50, 0.08);
+    }
+    .splash-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: block;
+      border: 2px solid #A9874F;
+    }
+    .splash-title {
+      font-size: 26px;
+      line-height: 1.6;
+      color: #245744;
+      margin-bottom: 6px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .splash-title { color: #C4A56A; }
+    }
+    .splash-sub {
+      font-size: 16px;
+      color: #786D5D;
+      margin-bottom: 18px;
+    }
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid #DED3BD;
+      border-top-color: #245744;
+      border-radius: 50%;
+      margin: 0 auto;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #offlineBox {
+      display: none;
+      margin-top: 16px;
+    }
+    .btn-retry {
+      margin-top: 12px;
+      padding: 8px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #245744;
+      color: #FFFCF5;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="splash-card">
+      <img src="./icon-192.png" alt="کتبِ سلسلہ حضوریہ کمالیہ" class="splash-logo" />
+      <h1 class="splash-title">کتبِ سلسلہ حضوریہ کمالیہ</h1>
+      <p id="splashMsg" class="splash-sub">مکتبۂ علومِ تصوف و معرفت کھل رہا ہے...</p>
+      <div id="splashSpinner" class="spinner" aria-hidden="true"></div>
+      <div id="offlineBox">
+        <p class="splash-sub">انٹرنیٹ کنکشن دستیاب نہیں ہے۔ براہِ کرم کنکشن بحال کر کے دوبارہ کوشش کریں۔</p>
+        <button type="button" class="btn-retry" onclick="reloadLibrary()">دوبارہ کوشش کریں</button>
+      </div>
+    </div>
+  </div>
+
   <iframe
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbxiS0OfIsnQqv46WHUrVdiABNg0n2b43QXOcFN8E8xeSf2Dq5B4gVbPVGk7gPcHJSRFww/exec"
-    title="کتب سلسلہ حضوریہ کمالیہ"
-    allow="fullscreen"
-    allowfullscreen>
-  </iframe>
+    title="کتبِ سلسلہ حضوریہ کمالیہ"
+    allow="fullscreen; clipboard-write"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
   <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+    (function () {
+      var frame = document.getElementById('appFrame');
+      var splash = document.getElementById('splash');
+      var spinner = document.getElementById('splashSpinner');
+      var offlineBox = document.getElementById('offlineBox');
+      var splashMsg = document.getElementById('splashMsg');
+
+      function hideSplash() {
+        splash.classList.add('hide');
+      }
+
+      function showOffline() {
+        spinner.style.display = 'none';
+        splashMsg.textContent = 'غیر متصل حالت';
+        offlineBox.style.display = 'block';
+      }
+
+      if (!navigator.onLine) {
+        showOffline();
+      }
+
+      frame.addEventListener('load', function () {
+        if (navigator.onLine) hideSplash();
       });
-    }
+
+      setTimeout(function () {
+        if (navigator.onLine) hideSplash();
+      }, 7000);
+
+      window.reloadLibrary = function () {
+        if (!navigator.onLine) return;
+        offlineBox.style.display = 'none';
+        spinner.style.display = 'block';
+        splashMsg.textContent = 'مکتبۂ علومِ تصوف و معرفت کھل رہا ہے...';
+        frame.src = 'https://script.google.com/macros/s/AKfycbxiS0OfIsnQqv46WHUrVdiABNg0n2b43QXOcFN8E8xeSf2Dq5B4gVbPVGk7gPcHJSRFww/exec';
+      };
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
   </script>
 </body>
 </html>
