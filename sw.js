@@ -1,49 +1,41 @@
-const SHELL_CACHE = 'khk-autosync-shell-v1';
-const SHELL_ASSETS = [
+const CACHE_NAME = 'khk-library-v9';
+const STATIC_ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
 ];
 
-self.addEventListener('install', function (event) {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then(function (cache) {
-      return cache.addAll(SHELL_ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener('activate', function (event) {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.filter(function (k) { return k !== SHELL_CACHE; })
-            .map(function (k) { return caches.delete(k); })
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', function (event) {
-  var req = event.request;
-  if (req.method !== 'GET') return;
-  var url = new URL(req.url);
-  // Never cache Apps Script or external API responses; always load latest live version
-  if (url.origin !== self.location.origin) return;
-
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = event.request.url || '';
+  if (url.includes('script.google.com') || url.includes('drive.google.com')) return;
   event.respondWith(
-    fetch(req).then(function (resp) {
-      if (resp && resp.status === 200) {
-        var copy = resp.clone();
-        caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); });
-      }
-      return resp;
-    }).catch(function () {
-      return caches.match(req);
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

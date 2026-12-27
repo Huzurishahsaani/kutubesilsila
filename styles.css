@@ -1188,26 +1188,739 @@
       gap: 10px;
     }
 
+        /* =========================================================
+       VIEW MODE SWITCHER (Auto / Mobile / Desktop)
+       مکمل الگ نظام — Light/Dark تھیم سے غیر متاثر
+       ========================================================= */
+    .auth-topbar {
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .view-sw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-urdu);
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+    .view-sw-btn:hover {
+      color: var(--text-main);
+      background: rgba(169, 135, 79, 0.12);
+    }
+    .view-sw-btn.active {
+      background: var(--primary);
+      color: #FFFCF5;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .view-sw-btn.active {
+      background: var(--accent-gold);
+      color: #171D1A;
+    }
+    .view-switcher-compact .vsw-label {
+      display: none;
+    }
+    .view-switcher-full {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .view-switcher-full .view-sw-btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 15px;
+    }
+    .account-view-card {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-card);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+    .account-view-title {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================
+       MOBILE LAYOUT (Active in Auto <=780px OR explicit Mobile Mode)
+       ========================================================= */
+    html[data-effective-view="mobile"] body { font-size: 17px; padding-bottom: 68px; }
+    html[data-effective-view="mobile"] .nav-tabs { display: none !important; }
+    html[data-effective-view="mobile"] .bottom-nav { display: flex !important; }
+    html[data-effective-view="mobile"] .search-panel { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .book-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .welcome-banner { flex-direction: column; align-items: stretch; }
+    html[data-effective-view="mobile"] .welcome-banner h1 { font-size: 26px; }
+    html[data-effective-view="mobile"] .auth-header h1 { font-size: 28px; }
+    html[data-effective-view="mobile"] .auth-card { padding: 20px 16px; }
+    html[data-effective-view="mobile"] .brand-title { font-size: 20px; }
+    html[data-effective-view="mobile"] .container { margin: 14px auto; }
+    html[data-effective-view="mobile"] .card { padding: 16px; }
+    html[data-effective-view="mobile"] .user-chip { display: none !important; }
+    html[data-effective-view="mobile"] .home-search-row { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .spotlight-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .shaykh-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .manuscript-meta-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .account-info-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .account-actions { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .admin-kpi-grid { grid-template-columns: 1fr 1fr; }
+    html[data-effective-view="mobile"] .reader-controls .hide-mobile { display: none !important; }
+    html[data-effective-view="mobile"] .reader-title { font-size: 17px; max-width: 55vw; }
+
+    /* Explicit Mobile Mode on wide screens: centered mobile column without wasted width */
+    @media (min-width: 781px) {
+      html[data-view="mobile"] body {
+        background: var(--bg-muted);
+      }
+      html[data-view="mobile"] .notice-bar,
+      html[data-view="mobile"] .site-header,
+      html[data-view="mobile"] .container,
+      html[data-view="mobile"] .auth-wrap,
+      html[data-view="mobile"] .site-footer,
+      html[data-view="mobile"] .bottom-nav {
+        max-width: 460px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      html[data-view="mobile"] .site-header,
+      html[data-view="mobile"] .container,
+      html[data-view="mobile"] .site-footer {
+        background: var(--bg-main);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      html[data-view="mobile"] .bottom-nav {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      html[data-view="mobile"] .reader-topbar,
+      html[data-view="mobile"] .reader-body {
+        max-width: 460px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    /* =========================================================
+       DESKTOP LAYOUT (Active in Auto >780px OR explicit Desktop Mode)
+       ========================================================= */
+    html[data-effective-view="desktop"] .nav-tabs { display: flex !important; }
+    html[data-effective-view="desktop"] .bottom-nav { display: none !important; }
+    html[data-effective-view="desktop"] .user-chip { display: inline-flex !important; }
+    html[data-effective-view="desktop"] .reader-controls .hide-mobile { display: inline-flex !important; }
+
+    /* Explicit Desktop Mode on small screens: multi-column desktop layout with ZERO horizontal overflow */
     @media (max-width: 780px) {
-      body { font-size: 17px; }
-      .nav-tabs { display: none; }
-      .bottom-nav { display: flex; }
-      .search-panel { grid-template-columns: 1fr; }
-      .book-grid { grid-template-columns: 1fr; }
-      .welcome-banner h1 { font-size: 26px; }
-      .auth-header h1 { font-size: 28px; }
-      .auth-card { padding: 20px 16px; }
-      .brand-title { font-size: 20px; }
-      .container { margin: 14px auto; }
-      .card { padding: 16px; }
-      .user-chip { display: none; }
-      .home-search-row { grid-template-columns: 1fr; }
-      .spotlight-grid { grid-template-columns: 1fr; }
-      .shaykh-grid { grid-template-columns: 1fr; }
-      .manuscript-meta-grid { grid-template-columns: 1fr; }
-      .account-info-grid { grid-template-columns: 1fr; }
-      .account-actions { grid-template-columns: 1fr; }
-      .admin-kpi-grid { grid-template-columns: 1fr 1fr; }
-      .reader-controls .hide-mobile { display: none; }
-      .reader-title { font-size: 17px; max-width: 55vw; }
+      html[data-view="desktop"],
+      html[data-view="desktop"] body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-size: 15px;
+      }
+      html[data-view="desktop"] .header-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+      html[data-view="desktop"] .nav-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      html[data-view="desktop"] .nav-btn {
+        flex-shrink: 0;
+        font-size: 14px;
+        padding: 5px 9px;
+      }
+      html[data-view="desktop"] .header-actions {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      html[data-view="desktop"] .container {
+        max-width: 100%;
+        padding: 0 10px;
+        margin: 12px auto;
+      }
+      html[data-view="desktop"] .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      html[data-view="desktop"] .book-card {
+        padding: 12px;
+        min-width: 0;
+      }
+      html[data-view="desktop"] .search-panel {
+        grid-template-columns: 1.3fr 1fr 1fr auto;
+        gap: 8px;
+      }
+      html[data-view="desktop"] .search-panel > * {
+        min-width: 0;
+      }
+      html[data-view="desktop"] .home-search-row {
+        grid-template-columns: 1fr auto;
+      }
+      html[data-view="desktop"] .spotlight-grid {
+        grid-template-columns: 1.2fr 1fr;
+        gap: 10px;
+      }
+      html[data-view="desktop"] .shaykh-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      html[data-view="desktop"] .manuscript-meta-grid,
+      html[data-view="desktop"] .account-info-grid,
+      html[data-view="desktop"] .account-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      html[data-view="desktop"] .admin-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      html[data-view="desktop"] .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+      }
+      html[data-view="desktop"] .reader-topbar {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 8px;
+      }
+      html[data-view="desktop"] .reader-title {
+        max-width: 40vw;
+        font-size: 16px;
+      }
+    }
+  
+    /* ریڈر کے نیچے والی نوٹ پٹی مکمل بند */
+    .reader-hint-bar { display: none !important; }
+  
+    /* IndexedDB Delta Sync اسٹیٹس اور پاسورڈ تبدیلی کارڈ */
+    .sync-status-bar {
+      margin: 12px 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 14px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .account-pass-card {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: var(--radius-card);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================
+       HERITAGE MODULES: INTRO, MASHAYIKH, SHAJRA, ADMIN EDITORS
+       Classical Islamic Manuscript Styling (Zero Emojis)
+       ========================================================= */
+    .heritage-hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin: 16px 0 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .heritage-hero-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .heritage-medallion {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--bg-muted);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .heritage-hero-head h2 {
+      font-size: 25px;
+      color: var(--primary);
+      margin: 0;
+    }
+    [data-theme="dark"] .heritage-hero-head h2 { color: var(--accent-gold); }
+    .heritage-sub {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin: 2px 0 0;
+    }
+    .heritage-excerpt {
+      font-size: 17px;
+      line-height: 2;
+      color: var(--text-main);
+      padding: 10px 14px;
+      background: var(--bg-main);
+      border-right: 3px solid var(--accent-gold);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .heritage-quick-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Intro Layout */
+    .intro-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .intro-toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .intro-toc-link {
+      display: block;
+      text-align: right;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-urdu);
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .intro-toc-link:hover {
+      border-color: var(--accent-gold);
+      color: var(--primary);
+    }
+    .intro-chapter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .intro-chapter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .intro-chapter-head h3 {
+      font-size: 24px;
+      color: var(--primary);
+      margin: 0;
+    }
+    [data-theme="dark"] .intro-chapter-head h3 { color: var(--accent-gold); }
+    .intro-body {
+      font-size: 19px;
+      line-height: 2.25;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+    .intro-quote {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: var(--bg-main);
+      border-right: 3px solid var(--accent-gold);
+      border-radius: 8px;
+      font-size: 18px;
+      color: var(--text-main);
+    }
+    .manuscript-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--accent-gold);
+    }
+    .manuscript-divider::before,
+    .manuscript-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Elder Biography Cards & Profile (Zero Portraits) */
+    .elder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .elder-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+    .elder-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .elder-card h3 {
+      font-size: 22px;
+      color: var(--primary);
+      margin: 0;
+    }
+    [data-theme="dark"] .elder-card h3 { color: var(--accent-gold); }
+    .elder-laqab {
+      font-size: 15px;
+      color: var(--accent-gold);
+    }
+    .elder-period {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .elder-profile-sec {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .elder-profile-sec h4 {
+      font-size: 20px;
+      color: var(--primary);
+      margin: 0 0 6px;
+    }
+    [data-theme="dark"] .elder-profile-sec h4 { color: var(--accent-gold); }
+    .elder-profile-sec p {
+      font-size: 18px;
+      line-height: 2.1;
+      white-space: pre-line;
+      margin: 0;
+    }
+    .elder-meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    /* Shajra-e-Tariqat Interactive Canvas */
+    .shajra-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+    }
+    .shajra-filter-group,
+    .shajra-zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shajra-stage-wrap {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      min-height: 260px;
+      padding: 20px;
+    }
+    .shajra-canvas {
+      transform-origin: top right;
+      transition: transform 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .shajra-canvas.shajra-horizontal {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      width: max-content;
+    }
+    .shajra-edge-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+    }
+    .shajra-node-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-family: var(--font-urdu);
+      font-size: 17px;
+      cursor: pointer;
+      text-align: center;
+      min-width: 140px;
+    }
+    .shajra-node-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-muted);
+    }
+    .shajra-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-gold);
+      min-width: 90px;
+    }
+    .rel-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid var(--accent-gold);
+      background: var(--bg-card);
+      color: var(--primary);
+    }
+    [data-theme="dark"] .rel-badge { color: var(--accent-gold); }
+
+    /* Admin Heritage Editors */
+    .hadm-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .hadm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .hadm-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-main);
+      cursor: pointer;
+      text-align: right;
+    }
+    .hadm-item:hover { border-color: var(--accent-gold); }
+    .hadm-row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .heritage-preview-box {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed var(--accent-gold);
+      border-radius: 10px;
+      background: var(--bg-main);
+    }
+
+    /* Mobile View Mode overrides for Heritage Modules */
+    html[data-effective-view="mobile"] .intro-layout,
+    html[data-effective-view="mobile"] .hadm-grid,
+    html[data-effective-view="mobile"] .hadm-row2,
+    html[data-effective-view="mobile"] .elder-grid {
+      grid-template-columns: 1fr;
+    }
+    html[data-effective-view="mobile"] .shajra-edge-card {
+      flex-direction: column;
+      min-width: 0;
+    }
+
+  
+/* ==================== MASTER ARCHIVE & CATALOG STYLES (V2) ==================== */
+.font-arabic { font-family: 'Noto Naskh Arabic', 'Jameel Noori Nastaleeq', serif; line-height: 2.0; }
+.font-latin { font-family: 'Inter', system-ui, -apple-system, sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+.thematic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+.thematic-tile {
+  background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 12px; text-align: right; cursor: pointer; transition: border-color .2s, background .2s;
+  display: flex; flex-direction: column; gap: 6px; color: var(--text); font-family: inherit;
+}
+.thematic-tile:hover { border-color: var(--gold); background: var(--card); }
+.thematic-tile-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+.thematic-tile-count { font-size: 13px; color: var(--text-muted); }
+
+.book-detail-card { padding: 24px; border-top: 4px solid var(--gold); }
+.book-detail-header { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+.book-cover-plate {
+  width: 150px; min-height: 200px; flex-shrink: 0; border-radius: 10px;
+  background: linear-gradient(160deg, var(--primary-deep), var(--primary));
+  color: #F5F0E5; border: 2px solid var(--gold); padding: 16px 12px;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+}
+.book-cover-plate-title { font-size: 19px; line-height: 1.7; font-weight: 700; }
+.book-cover-plate-author { font-size: 13px; opacity: 0.9; border-top: 1px solid rgba(196,165,106,0.4); padding-top: 8px; }
+.catalog-meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;
+  margin: 16px 0; padding: 14px; background: var(--surface-muted); border-radius: 10px; border: 1px solid var(--border);
+}
+.catalog-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.catalog-meta-label { font-size: 12px; color: var(--text-muted); }
+.catalog-meta-val { font-size: 15px; font-weight: 600; color: var(--text); }
+
+.malfuzat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.malfuz-card {
+  background: var(--card); border: 1px solid var(--border); border-right: 4px solid var(--gold);
+  border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+}
+.malfuz-body { font-size: 18px; line-height: 2.1; color: var(--text); white-space: pre-line; }
+.global-search-group { margin-bottom: 12px; }
+.global-search-group h4 { margin: 0 0 8px; color: var(--primary); font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.global-search-list { display: flex; flex-direction: column; gap: 6px; }
+.global-search-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 12px; background: var(--surface-muted); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; text-align: right; color: var(--text); font-family: inherit;
+}
+.global-search-item:hover { border-color: var(--gold); }
+.form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sync-pill { font-size: 12px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+
+html[data-effective-view="mobile"] .form-row-2,
+html[data-effective-view="mobile"] .form-row-3 { grid-template-columns: 1fr; }
+html[data-effective-view="mobile"] .book-detail-header { flex-direction: column; align-items: stretch; }
+html[data-effective-view="mobile"] .book-cover-plate { width: 100%; min-height: 130px; }
+html[data-effective-view="mobile"] .malfuzat-grid { grid-template-columns: 1fr; }
+html[data-effective-view="mobile"] .thematic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+
+    /* === Visual Polish: Icon-only Top Controls, Mobile Header Alignment & Password Form === */
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .view-switcher-compact .vsw-label {
+      display: none !important;
+    }
+    .view-switcher-compact .view-sw-btn {
+      padding: 6px 8px;
+      min-width: 34px;
+      min-height: 34px;
+      justify-content: center;
+    }
+    .header-actions .btn-icon,
+    .auth-topbar .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Mobile Mode Top Header aligned cleanly with centered mobile frame */
+    html[data-effective-view="mobile"] .topbar,
+    html[data-effective-view="mobile"] .app-header {
+      max-width: 460px;
+      margin: 0 auto;
+      border-inline: 1px solid var(--border);
+    }
+    html[data-effective-view="mobile"] .header-inner,
+    html[data-effective-view="mobile"] .topbar-inner {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    html[data-effective-view="mobile"] .brand-title {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    html[data-effective-view="mobile"] .brand-sub {
+      font-size: 12px;
+    }
+    html[data-effective-view="mobile"] .brand-logo,
+    html[data-effective-view="mobile"] .brand-mark img {
+      width: 38px;
+      height: 38px;
+    }
+    html[data-effective-view="mobile"] .header-actions {
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Account Change Password Form Fields */
+    .account-pass-card {
+      margin-top: 16px;
+      padding: 18px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: right;
+    }
+    .account-pass-card .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .account-pass-card .field label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+    }
+    .account-pass-card .form-control {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .account-pass-card #chgPassBtn {
+      width: 100%;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    html[data-effective-view="mobile"] #tab-account {
+      padding-bottom: 24px;
     }
