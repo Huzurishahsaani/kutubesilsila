@@ -128,6 +128,9 @@
     let sessionToken = sGet('khk_token', '');
     let currentUser = null;
     let publicBooks = [];
+    let nonSilsilaBooks = [];
+    let nsFilteredBooks = [];
+    let nsCurrentPage = 1;
     let qalmiBooks = [];
     let qalmiTotalCount = 0;
     let filteredBooks = [];
@@ -257,6 +260,7 @@
         if (hasCache) {
           currentUser = snap.user;
           publicBooks = cachedBooks;
+          nonSilsilaBooks = Array.isArray(snap.nonSilsilaBooks) ? snap.nonSilsilaBooks : [];
           qalmiBooks = []; // قلمی فہرست ہمیشہ سرور سے آئے گی
           qalmiTotalCount = snap.qalmiTotalCount || 0;
           adminWhatsapp = snap.adminWhatsapp || '';
@@ -430,6 +434,7 @@
         if (ls) ls.textContent = 'آخری ہم آہنگی: ' + res.lastSync;
       }
 
+      if (Array.isArray(res.nonSilsilaBooks)) nonSilsilaBooks = res.nonSilsilaBooks;
       const mode = res.mode || 'full';
       if (mode === 'full') {
         publicBooks = res.books || [];
@@ -454,7 +459,8 @@
         noticeText: res.noticeText || '',
         adminWhatsapp: adminWhatsapp,
         lastSync: res.lastSync || '',
-        qalmiTotalCount: qalmiTotalCount
+        qalmiTotalCount: qalmiTotalCount,
+        nonSilsilaBooks: nonSilsilaBooks
       });
 
       enterApp();
@@ -509,6 +515,7 @@
       }
       currentUser = res.user;
       publicBooks = res.books || [];
+      nonSilsilaBooks = res.nonSilsilaBooks || [];
       qalmiBooks = res.qalmiBooks || [];
       qalmiTotalCount = res.qalmiTotalCount || qalmiBooks.length;
       qalmiRequestStatus = res.qalmiRequestStatus || '';
@@ -565,6 +572,7 @@
       renderPopularBooks();
       populateFilters();
       applyFilters();
+      if (typeof populateNonSilsilaFilters === 'function') { populateNonSilsilaFilters(); applyNonSilsilaFilters(); }
       renderRecent();
       renderQalmiSection();
       switchTab('home');
@@ -688,6 +696,7 @@
       sessionToken = '';
       currentUser = null;
       publicBooks = [];
+      nonSilsilaBooks = [];
       qalmiBooks = [];
       adminData = null;
       showAuthScreen();
@@ -705,7 +714,7 @@
 
     // Navigation
     function switchTab(tab) {
-      ['home', 'intro', 'shajra', 'mashayikh', 'authors', 'malfuzat', 'library', 'qalmi', 'request', 'admin', 'account'].forEach(function (t) {
+      ['home', 'intro', 'shajra', 'mashayikh', 'authors', 'malfuzat', 'library', 'nonsilsila', 'qalmi', 'request', 'admin', 'account'].forEach(function (t) {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -719,7 +728,13 @@
       if (tab === 'authors' && typeof renderAuthorsDirectory === 'function') renderAuthorsDirectory();
       if (tab === 'malfuzat' && typeof renderMalfuzatView === 'function') renderMalfuzatView();
       if (tab === 'qalmi' && typeof renderQalmiCatalogCards === 'function') renderQalmiCatalogCards();
+      if (tab === 'shajra') {
+        requestAnimationFrame(function () {
+          if (typeof renderShajraView === 'function') renderShajraView(true);
+        });
+      }
       if (tab === 'library' && typeof closeBookDetail === 'function') closeBookDetail();
+      if (tab === 'nonsilsila' && typeof renderNonSilsilaPage === 'function') renderNonSilsilaPage();
       if (tab === 'admin') loadAdminDashboard();
       if (tab === 'account') renderAccount();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -727,7 +742,7 @@
 
     // Stats & Home (Phase 4)
     function renderStats() {
-      const centuries = new Set(publicBooks.map(function (b) { return b.century; }));
+      const centuries = new Set(publicBooks.map(function (b) { return b.century; }).filter(function (c) { return /صدی\s*ہجری/.test(String(c || "")); }));
       const authors = new Set(publicBooks.map(function (b) { return b.author; }));
       document.getElementById('stBooks').textContent = publicBooks.length;
       document.getElementById('stCenturies').textContent = centuries.size;
@@ -992,12 +1007,103 @@
 
     function goPage(p) { currentPage = p; renderLibraryPage(); window.scrollTo({ top: 120, behavior: 'smooth' }); }
     function toggleFavFilter() { onlyFavs = !onlyFavs; document.getElementById('favFilterBtn').classList.toggle('btn-gold', onlyFavs); applyFilters(); }
+    // Non-Silsila Books (کتب غیر سلسلہ)
+    function populateNonSilsilaFilters() {
+      const cSel = document.getElementById('nsCategorySelect');
+      if (!cSel) return;
+      const cats = Array.from(new Set(nonSilsilaBooks.map(function (b) { return b.century || 'متفرق / عمومی'; }))).sort(function (a, b) { return a.localeCompare(b, 'ur'); });
+      cSel.innerHTML = '<option value="">تمام زمرے</option>' + cats.map(function (c) {
+        return '<option value="' + escAttr(c) + '">' + esc(c) + '</option>';
+      }).join('');
+      populateNsAuthors('');
+    }
+
+    function populateNsAuthors(cat) {
+      const aSel = document.getElementById('nsAuthorSelect');
+      if (!aSel) return;
+      const src = cat ? nonSilsilaBooks.filter(function (b) { return (b.century || 'متفرق / عمومی') === cat; }) : nonSilsilaBooks;
+      const authors = Array.from(new Set(src.map(function (b) { return b.author || 'متفرق / عمومی'; }))).sort(function (a, b) { return a.localeCompare(b, 'ur'); });
+      aSel.innerHTML = '<option value="">تمام مصنفین</option>' + authors.map(function (a) {
+        return '<option value="' + escAttr(a) + '">' + esc(a) + '</option>';
+      }).join('');
+    }
+
+    function onNsCategoryChange() {
+      const cSel = document.getElementById('nsCategorySelect');
+      populateNsAuthors(cSel ? cSel.value : '');
+      applyNonSilsilaFilters();
+    }
+
+    function applyNonSilsilaFilters() {
+      const qEl = document.getElementById('nsSearchInput');
+      const cEl = document.getElementById('nsCategorySelect');
+      const aEl = document.getElementById('nsAuthorSelect');
+      const qRaw = qEl ? qEl.value.trim() : '';
+      const q = (typeof normUrduSearch === 'function') ? normUrduSearch(qRaw) : qRaw.toLowerCase();
+      const c = cEl ? cEl.value : '';
+      const a = aEl ? aEl.value : '';
+
+      nsFilteredBooks = nonSilsilaBooks.filter(function (b) {
+        const bCat = b.century || 'متفرق / عمومی';
+        const bAuth = b.author || 'متفرق / عمومی';
+        if (c && bCat !== c) return false;
+        if (a && bAuth !== a) return false;
+        if (q) {
+          const hay = [b.title, bAuth, bCat, b.bookId].join(' ');
+          const normHay = (typeof normUrduSearch === 'function') ? normUrduSearch(hay) : hay.toLowerCase();
+          if (normHay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      nsCurrentPage = 1;
+      renderNonSilsilaPage();
+    }
+
+    function renderNonSilsilaPage() {
+      const cntEl = document.getElementById('nsResultCount');
+      const grid = document.getElementById('nsBooksGrid');
+      const pBar = document.getElementById('nsPaginationBar');
+      if (!grid) return;
+      if (cntEl) cntEl.textContent = 'نتائج: ' + nsFilteredBooks.length + ' کتابیں';
+      if (!nsFilteredBooks.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;">کوئی کتاب نہیں ملی۔</div>';
+        if (pBar) pBar.innerHTML = '';
+        return;
+      }
+      const start = (nsCurrentPage - 1) * PAGE_SIZE;
+      const items = nsFilteredBooks.slice(start, start + PAGE_SIZE);
+      grid.innerHTML = items.map(bookCardHtml).join('');
+      const totalPages = Math.ceil(nsFilteredBooks.length / PAGE_SIZE);
+      if (pBar) {
+        pBar.innerHTML = totalPages > 1
+          ? '<button class="btn btn-outline btn-sm" ' + (nsCurrentPage === 1 ? 'disabled' : '') + ' onclick="goNsPage(' + (nsCurrentPage - 1) + ')">' + iconSvg('chevron-right', 'ico-sm') + '<span>پچھلا</span></button>' +
+            '<span style="padding:6px 10px;">صفحہ <span class="num">' + nsCurrentPage + ' / ' + totalPages + '</span></span>' +
+            '<button class="btn btn-outline btn-sm" ' + (nsCurrentPage === totalPages ? 'disabled' : '') + ' onclick="goNsPage(' + (nsCurrentPage + 1) + ')"><span>اگلا</span>' + iconSvg('chevron-left', 'ico-sm') + '</button>'
+          : '';
+      }
+    }
+
+    function goNsPage(p) {
+      nsCurrentPage = p;
+      renderNonSilsilaPage();
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function resetNonSilsilaFilters() {
+      const qEl = document.getElementById('nsSearchInput');
+      const cEl = document.getElementById('nsCategorySelect');
+      if (qEl) qEl.value = '';
+      if (cEl) cEl.value = '';
+      populateNsAuthors('');
+      applyNonSilsilaFilters();
+    }
+
     function resetFilters() { document.getElementById('searchInput').value = ''; document.getElementById('centurySelect').value = ''; populateAuthors(''); onlyFavs = false; document.getElementById('favFilterBtn').classList.remove('btn-gold'); applyFilters(); }
-    function toggleFav(id) { favs.has(id) ? favs.delete(id) : favs.add(id); sSet('khk_favs', JSON.stringify(Array.from(favs))); applyFilters(); renderQalmiSection(); renderAccount(); }
+    function toggleFav(id) { favs.has(id) ? favs.delete(id) : favs.add(id); sSet('khk_favs', JSON.stringify(Array.from(favs))); applyFilters(); if (typeof renderNonSilsilaPage === 'function') renderNonSilsilaPage(); renderQalmiSection(); renderAccount(); }
 
     function renderRecent() {
       const sec = document.getElementById('recentSection');
-      const all = publicBooks.concat(qalmiBooks);
+      const all = publicBooks.concat(qalmiBooks, nonSilsilaBooks);
       const list = recentIds.map(function (id) { return all.find(function (b) { return b.bookId === id; }); }).filter(Boolean).slice(0, 3);
       sec.classList.toggle('hidden', list.length === 0);
       document.getElementById('recentBooksGrid').innerHTML = list.map(bookCardHtml).join('');
@@ -1091,7 +1197,7 @@
 
     // Full Screen Reader
     function openBookReader(bookId) {
-      const book = publicBooks.concat(qalmiBooks).find(function (b) { return b.bookId === bookId; });
+      const book = publicBooks.concat(qalmiBooks, nonSilsilaBooks).find(function (b) { return b.bookId === bookId; });
       if (!book) return;
 
       recentIds = [bookId].concat(recentIds.filter(function (x) { return x !== bookId; })).slice(0, 6);
@@ -1195,14 +1301,14 @@
       document.getElementById('recycleCount').textContent = adminData.deletedBooks.length;
       const active = adminData.activeBooks || [];
       const qalmiCnt = active.filter(function (b) { return b.type === 'قلمی'; }).length;
-      const centCnt = new Set(active.map(function (b) { return b.century; })).size;
+      const centCnt = new Set(active.map(function (b) { return b.century; }).filter(function (c) { return /صدی\s*ہجری/.test(String(c || "")); })).size;
       const authCnt = new Set(active.map(function (b) { return b.author; })).size;
       const pendUsers = (adminData.users || []).filter(function (u) { return u.status === 'زیرِ غور'; }).length;
       const pendQalmi = (adminData.qalmiReqs || []).filter(function (r) { return r.status === 'زیرِ غور'; }).length;
       const setTxt = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('akBooks', active.length);
       setTxt('akAuthors', authCnt);
-      setTxt('akCenturies', centCnt);
+      setTxt('akNonSilsila', nonSilsilaBooks.length);
       setTxt('akQalmi', qalmiCnt);
       setTxt('akUsers', (adminData.users || []).length);
       setTxt('akPending', pendUsers + pendQalmi);
@@ -1550,7 +1656,7 @@
       renderHomeHeritageExcerpt();
       renderIntroView();
       renderMashayikhDirectory();
-      renderShajraView();
+      renderShajraView(!(document.getElementById('tab-shajra') && document.getElementById('tab-shajra').classList.contains('hidden')));
     }
 
     function renderHomeHeritageExcerpt() {
@@ -1654,7 +1760,7 @@
           ['تصانیف و تالیفات', s.works],
           ['خلفاء و متعلقین', s.khulafa],
           ['سلسلے میں مقام و نسبت', s.statusInOrder]
-        ].filter(function (f) { return f[1] && String(f[1]).trim(); });
+        ].filter(function (f) { return typeof isMeaningfulBioValue_ === 'function' ? isMeaningfulBioValue_(f[1]) : (f[1] && String(f[1]).trim()); });
 
         const metaPills = [
           s.birthDate ? 'تاریخِ ولادت: ' + s.birthDate : '',
@@ -1678,19 +1784,14 @@
           return '<li>' + esc(r.title) + (r.author ? ' — ' + esc(r.author) : '') + (r.volumePage ? ' (' + esc(r.volumePage) + ')' : '') + '</li>';
         }).join('');
 
-        body.innerHTML =
-          '<div class="elder-card-top"><div class="heritage-medallion" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg></div>' +
-          '<div><h2 style="font-size:28px;color:var(--primary);margin:0;">' + esc(s.fullName) + '</h2>' +
-          (s.laqab ? '<div class="elder-laqab">' + esc(s.laqab) + '</div>' : '') + '</div></div>' +
-          (metaPills ? '<div class="elder-meta-pills">' + metaPills + '</div>' : '') +
-          (s.shortBio ? '<div class="heritage-excerpt">' + esc(s.shortBio) + '</div>' : '') +
-          fields.map(function (f) {
-            return '<div class="elder-profile-sec"><h4>' + esc(f[0]) + '</h4><p>' + esc(f[1]) + '</p></div>';
-          }).join('') +
-          (upHtml ? '<div class="elder-profile-sec"><h4>مشائخ و اساتذہ (مستند شجرہ)</h4><div style="display:flex;gap:8px;flex-wrap:wrap;">' + upHtml + '</div></div>' : '') +
-          (dnHtml ? '<div class="elder-profile-sec"><h4>خلفاء و تلامذہ (مستند شجرہ)</h4><div style="display:flex;gap:8px;flex-wrap:wrap;">' + dnHtml + '</div></div>' : '') +
-          (booksHtml ? '<div class="elder-profile-sec"><h4>مکتبے میں دستیاب تصانیف</h4><div style="display:flex;gap:8px;flex-wrap:wrap;">' + booksHtml + '</div></div>' : '') +
-          (refsHtml ? '<div class="elder-profile-sec"><h4>مستند مآخذ و حوالہ جات</h4><ul>' + refsHtml + '</ul></div>' : '');
+        body.innerHTML = buildDynamicBiographyHtml_(s, {
+          showHeader: true,
+          upstream: (detail.lineage && detail.lineage.upstream) || [],
+          downstream: (detail.lineage && detail.lineage.downstream) || [],
+          linkedBooks: detail.linkedBooks || [],
+          references: detail.references || [],
+          onSelectShaykhFn: 'openShaykhProfile'
+        });
       };
 
       const buildLocalDetail = function (found) {
@@ -1744,63 +1845,1423 @@
       if (dir) dir.classList.remove('hidden');
     }
 
-    function adjustShajraZoom(delta) {
-      if (delta === 0) shajraZoom = 1;
-      else shajraZoom = Math.min(1.5, Math.max(0.6, Number((shajraZoom + delta).toFixed(2))));
-      const canvas = document.getElementById('shajraCanvas');
+    // ===== SHAJRA-E-TARIQAT 100% DYNAMIC LAYERED DAG GRAPH ENGINE =====
+    let shajraPanX = 30;
+    let shajraPanY = 24;
+    let shajraTreeBounds = { width: 900, height: 600 };
+    let shajraCollapsedNodes = new Set();
+    let shajraCollapsedConverging = new Set();
+    let shajraConvergingInitialized = false;
+    let shajraHighlightedIds = new Set();
+    let shajraSearchMatchIds = new Set();
+    let shajraSelectedId = '';
+    let shajraSavedView = null;
+    let shajraPanZoomBound = false;
+    let shajraLastGraph = null;
+
+    function isShajraMobileMode_() {
+      return document.documentElement.getAttribute('data-effective-view') === 'mobile' ||
+        (window.innerWidth && window.innerWidth <= 768);
+    }
+
+    function isMeaningfulBioValue_(v) {
+      if (v === null || v === undefined) return false;
+      const s = String(v).trim();
+      if (!s) return false;
+      return !/^([-—–_]+|n\/a|na|none|null|نامعلوم|معلوم نہیں|درج نہیں|ابھی درج نہیں)$/i.test(s);
+    }
+
+    // ===== FREE & DYNAMIC BIOGRAPHY LAYOUT ENGINE =====
+    function splitBioParagraphs_(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      const explicit = clean.split(/\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+      const out = [];
+      explicit.forEach(function (para) {
+        if (para.length > 420) {
+          const sentences = para.split(/(?<=[۔\.\؟!])\s+/);
+          let buf = '';
+          sentences.forEach(function (sent) {
+            if ((buf + ' ' + sent).trim().length > 340 && buf) {
+              out.push(buf.trim());
+              buf = sent;
+            } else {
+              buf = (buf ? buf + ' ' : '') + sent;
+            }
+          });
+          if (buf.trim()) out.push(buf.trim());
+        } else {
+          out.push(para);
+        }
+      });
+      return out;
+    }
+
+    function renderBioProseHtml_(text) {
+      return splitBioParagraphs_(text).map(function (p) {
+        return '<p class="dyn-bio-para">' + esc(p) + '</p>';
+      }).join('');
+    }
+
+    function renderBioListOrProse_(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      const rawItems = clean.split(/[\n،؛]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      const looksLikeList = rawItems.length >= 2 && rawItems.every(function (x) { return x.length <= 75; });
+      if (looksLikeList) {
+        return '<div class="dyn-bio-chips">' + rawItems.map(function (it) {
+          return '<span class="dyn-bio-chip">' + esc(it) + '</span>';
+        }).join('') + '</div>';
+      }
+      return renderBioProseHtml_(clean);
+    }
+
+    function buildDynamicBiographyHtml_(s, opts) {
+      opts = opts || {};
+      const showHeader = opts.showHeader !== false;
+      const upstream = opts.upstream || [];
+      const downstream = opts.downstream || [];
+      const linkedBooks = opts.linkedBooks || [];
+      const references = opts.references || [];
+      const onSelectShaykhFn = opts.onSelectShaykhFn || 'openShaykhProfile';
+
+      const val = function (k) { return isMeaningfulBioValue_(s[k]) ? String(s[k]).trim() : ''; };
+      const birthDate = val('birthDate');
+      const birthPlace = val('birthPlace');
+      const deathDate = val('deathDate');
+      const deathPlace = val('deathPlace');
+      const shortBio = val('shortBio');
+
+      const narrativeDefs = [
+        { key: 'background', title: 'ابتدائی حالات اور تاریخی پس منظر', kind: 'prose' },
+        { key: 'education', title: 'علمی سفر و تعلیم و تربیت', kind: 'prose' },
+        { key: 'teachers', title: 'اساتذہ و مشائخ', kind: 'list' },
+        { key: 'bayatIjazat', title: 'بیعت اور اجازت و خلافت', kind: 'prose' },
+        { key: 'character', title: 'سیرت و اخلاق', kind: 'prose' },
+        { key: 'services', title: 'علمی و اصلاحی خدمات', kind: 'prose' },
+        { key: 'teachings', title: 'تعلیمات، ملفوظات و ارشادات', kind: 'quote' },
+        { key: 'works', title: 'تصانیف و علمی آثار', kind: 'list' },
+        { key: 'khulafa', title: 'خلفاء و متعلقین', kind: 'list' },
+        { key: 'statusInOrder', title: 'سلسلے میں مقام و روحانی نسبت', kind: 'prose' }
+      ];
+
+      const activeSections = narrativeDefs.filter(function (d) { return !!val(d.key); });
+      const archetype = activeSections.length <= 2
+        ? 'short'
+        : (activeSections.length <= 5 ? 'medium' : 'rich');
+
+      let html = '<article class="dyn-bio-wrap dyn-bio-archetype-' + archetype + '">';
+
+      if (showHeader) {
+        html += '<header class="dyn-bio-header">' +
+          '<h2 class="dyn-bio-title">' + esc(s.fullName || '') + '</h2>' +
+          (val('laqab') ? '<div class="dyn-bio-laqab">' + esc(val('laqab')) + '</div>' : '') +
+        '</header>';
+      }
+
+      // Chronological Timeline (ONLY if real dates or places exist)
+      const tlItems = [];
+      if (birthDate || birthPlace) {
+        tlItems.push('<span class="dyn-bio-tl-item"><span class="dyn-bio-tl-lbl">ولادت:</span> <span>' +
+          esc([birthDate, birthPlace].filter(Boolean).join(' — ')) + '</span></span>');
+      }
+      if (deathDate || deathPlace) {
+        tlItems.push('<span class="dyn-bio-tl-item"><span class="dyn-bio-tl-lbl">وصال:</span> <span>' +
+          esc([deathDate, deathPlace].filter(Boolean).join(' — ')) + '</span></span>');
+      }
+      if (tlItems.length) {
+        html += '<div class="dyn-bio-timeline">' + tlItems.join('') + '</div>';
+      }
+
+      // Opening lead (ONLY if shortBio exists)
+      if (shortBio) {
+        html += '<div class="dyn-bio-lead">' + renderBioProseHtml_(shortBio) + '</div>';
+      }
+
+      // Render each genuinely present section in its natural literary form
+      activeSections.forEach(function (sec) {
+        const text = val(sec.key);
+        if (sec.kind === 'quote') {
+          html += '<blockquote class="dyn-bio-quote">' +
+            '<div class="dyn-bio-quote-head">' + esc(sec.title) + '</div>' +
+            renderBioProseHtml_(text) +
+          '</blockquote>';
+        } else if (sec.kind === 'list') {
+          html += '<section class="dyn-bio-section">' +
+            (archetype !== 'short' ? '<h4 class="dyn-bio-sec-title">' + esc(sec.title) + '</h4>' : '<div class="dyn-bio-lineage-lbl">' + esc(sec.title) + '</div>') +
+            renderBioListOrProse_(text) +
+          '</section>';
+        } else {
+          html += '<section class="dyn-bio-section">' +
+            (archetype !== 'short' ? '<h4 class="dyn-bio-sec-title">' + esc(sec.title) + '</h4>' : '') +
+            renderBioProseHtml_(text) +
+          '</section>';
+        }
+      });
+
+      // Verified Shajra Spiritual Relations (ONLY if present)
+      if (upstream.length || downstream.length) {
+        html += '<section class="dyn-bio-section dyn-bio-lineage">';
+        html += '<h4 class="dyn-bio-sec-title">مصدقہ روحانی نسبتیں (شجرۂ طریقت)</h4>';
+        if (upstream.length) {
+          html += '<div class="dyn-bio-lineage-group"><div class="dyn-bio-lineage-lbl">مشائخ و اساتذہ:</div><div class="dyn-bio-chips">' +
+            upstream.map(function (u) {
+              return '<button type="button" class="btn btn-outline btn-sm" onclick="' + onSelectShaykhFn + '(\'' + escAttr(u.shaykh.shaykhId) + '\')">' +
+                esc(u.shaykh.fullName) + (u.relationType ? ' (' + esc(u.relationType) + ')' : '') + '</button>';
+            }).join('') + '</div></div>';
+        }
+        if (downstream.length) {
+          html += '<div class="dyn-bio-lineage-group"><div class="dyn-bio-lineage-lbl">خلفاء و تلامذہ:</div><div class="dyn-bio-chips">' +
+            downstream.map(function (d) {
+              return '<button type="button" class="btn btn-outline btn-sm" onclick="' + onSelectShaykhFn + '(\'' + escAttr(d.shaykh.shaykhId) + '\')">' +
+                esc(d.shaykh.fullName) + (d.relationType ? ' (' + esc(d.relationType) + ')' : '') + '</button>';
+            }).join('') + '</div></div>';
+        }
+        html += '</section>';
+      }
+
+      // Linked Books in Library (ONLY if present)
+      if (linkedBooks.length) {
+        html += '<section class="dyn-bio-section dyn-bio-books">' +
+          '<h4 class="dyn-bio-sec-title">مکتبے میں دستیاب تصانیف</h4>' +
+          '<div class="dyn-bio-chips">' +
+            linkedBooks.map(function (b) {
+              return '<button type="button" class="btn btn-outline btn-sm" onclick="openBookReader(\'' + escAttr(b.bookId) + '\')">' + esc(b.title) + '</button>';
+            }).join('') +
+          '</div></section>';
+      }
+
+      // Verified Historical References (ONLY if present)
+      if (references.length) {
+        html += '<section class="dyn-bio-section dyn-bio-refs">' +
+          '<h4 class="dyn-bio-sec-title">مستند مآخذ و حوالہ جات</h4>' +
+          '<ul class="dyn-bio-refs-list">' +
+            references.map(function (r) {
+              return '<li>' + esc(r.title) + (r.author ? ' — ' + esc(r.author) : '') + (r.volumePage ? ' (' + esc(r.volumePage) + ')' : '') + '</li>';
+            }).join('') +
+          '</ul></section>';
+      }
+
+      html += '</article>';
+      return html;
+    }
+    function getShajraNodeDims_() {
+      return isShajraMobileMode_()
+        ? { w: 226, h: 72, cw: 244, ch: 80, hGap: 16, vGap: 26, indentX: 26 }
+        : { w: 212, h: 76, cw: 256, ch: 84, hGap: 16, vGap: 46, tierGapY: 24 };
+    }
+
+    function applyShajraTransform_() {
+      const world = document.getElementById('shajraWorld');
+      if (world) {
+        world.style.transform = 'translate(' + shajraPanX + 'px, ' + shajraPanY + 'px) scale(' + shajraZoom + ')';
+      }
       const lbl = document.getElementById('shajraZoomLabel');
-      if (canvas) canvas.style.transform = 'scale(' + shajraZoom + ')';
       if (lbl) lbl.textContent = Math.round(shajraZoom * 100) + '%';
     }
 
-    function toggleShajraOrientation() {
-      const isDesktop = document.documentElement.getAttribute('data-effective-view') === 'desktop';
-      const currentHoriz = shajraHorizontalOverride !== null ? shajraHorizontalOverride : isDesktop;
-      shajraHorizontalOverride = !currentHoriz;
-      renderShajraView();
+    function adjustShajraZoom(delta) {
+      if (delta === 0) {
+        resetShajraView();
+        return;
+      }
+      const vp = document.getElementById('shajraViewport');
+      const prevZoom = shajraZoom;
+      const nextZoom = Math.min(1.6, Math.max(0.28, Number((shajraZoom + delta).toFixed(2))));
+      if (vp && vp.clientWidth > 0) {
+        const cx = vp.clientWidth / 2;
+        const cy = vp.clientHeight / 2;
+        shajraPanX = cx - ((cx - shajraPanX) / prevZoom) * nextZoom;
+        shajraPanY = cy - ((cy - shajraPanY) / prevZoom) * nextZoom;
+      }
+      shajraZoom = nextZoom;
+      applyShajraTransform_();
     }
 
-    function renderShajraView() {
-      const canvas = document.getElementById('shajraCanvas');
-      if (!canvas) return;
-      const filterType = ((document.getElementById('shajraTypeFilter') || {}).value || '').trim();
-      const isDesktop = document.documentElement.getAttribute('data-effective-view') === 'desktop';
-      const useHoriz = shajraHorizontalOverride !== null ? shajraHorizontalOverride : isDesktop;
-      canvas.classList.toggle('shajra-horizontal', useHoriz);
-      const orientLbl = document.getElementById('shajraOrientLabel');
-      if (orientLbl) orientLbl.textContent = useHoriz ? 'عمودی ترتیب' : 'افقی ترتیب';
+    function fitShajraToScreen() {
+      const vp = document.getElementById('shajraViewport');
+      if (!vp) return;
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      if (!vw || !vh) return;
+      const bw = Math.max(shajraTreeBounds.width || 1, 1);
+      const bh = Math.max(shajraTreeBounds.height || 1, 1);
+      const padX = isShajraMobileMode_() ? 16 : 32;
+      const padY = isShajraMobileMode_() ? 22 : 36;
+      const sx = (vw - padX * 2) / bw;
+      const sy = (vh - padY * 2) / bh;
+      const minZoom = isShajraMobileMode_() ? 0.34 : 0.38;
+      shajraZoom = Math.min(1.0, Math.max(minZoom, Number(Math.min(sx, sy).toFixed(2))));
+      shajraPanX = Math.round((vw - bw * shajraZoom) / 2);
+      shajraPanY = Math.max(10, Math.round((vh - bh * shajraZoom) / 2) - 8);
+      applyShajraTransform_();
+    }
 
-      const shaykhMap = {};
-      (heritagePublicData.shaykhs || []).forEach(function (s) { shaykhMap[s.shaykhId] = s; });
-      const rels = (heritagePublicData.shajraRelations || []).filter(function (r) {
-        return !filterType || r.relationType === filterType;
+    function resetShajraView() {
+      const vp = document.getElementById('shajraViewport');
+      if (!vp || !vp.clientWidth) return;
+      const vw = vp.clientWidth;
+      const isMob = isShajraMobileMode_();
+      shajraZoom = isMob ? 0.94 : 0.90;
+      shajraPanX = Math.round((vw - (shajraTreeBounds.width || 300) * shajraZoom) / 2);
+      shajraPanY = 14;
+      applyShajraTransform_();
+    }
+
+    function bindShajraPanZoom_() {
+      if (shajraPanZoomBound) return;
+      const vp = document.getElementById('shajraViewport');
+      if (!vp) return;
+      shajraPanZoomBound = true;
+
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+      let pinchDist = 0, pinchStartZoom = 1, pinchMidX = 0, pinchMidY = 0;
+
+      vp.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;
+        if (e.target.closest('.shajra-node') || e.target.closest('.shajra-legend')) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = shajraPanX;
+        origY = shajraPanY;
+        vp.classList.add('dragging');
+        if (vp.setPointerCapture) {
+          try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+        }
       });
 
-      if (!rels.length) {
-        canvas.innerHTML = '<p style="color:var(--text-muted);">ابھی شجرۂ طریقت کی کوئی مستند کڑی شائع نہیں کی گئی۔ انتظامی پینل سے تصدیق شدہ نسبتیں شامل کی جا سکتی ہیں۔</p>';
+      vp.addEventListener('pointermove', function (e) {
+        if (!dragging || e.pointerType === 'touch') return;
+        shajraPanX = origX + (e.clientX - startX);
+        shajraPanY = origY + (e.clientY - startY);
+        applyShajraTransform_();
+      });
+
+      vp.addEventListener('pointerup', function () {
+        dragging = false;
+        vp.classList.remove('dragging');
+      });
+
+      vp.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        adjustShajraZoom(e.deltaY < 0 ? 0.08 : -0.08);
+      }, { passive: false });
+
+      // Mobile Touch Drag + Two-Finger Midpoint Pinch-to-Zoom
+      vp.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          dragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+          pinchStartZoom = shajraZoom;
+          const rect = vp.getBoundingClientRect();
+          pinchMidX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+          pinchMidY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+        } else if (e.touches.length === 1 && !e.target.closest('.shajra-branch-btn')) {
+          dragging = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          origX = shajraPanX;
+          origY = shajraPanY;
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2 && pinchDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const curDist = Math.hypot(dx, dy);
+          const prevZoom = shajraZoom;
+          const nextZoom = Math.min(1.6, Math.max(0.28, Number((pinchStartZoom * (curDist / pinchDist)).toFixed(2))));
+          shajraPanX = pinchMidX - ((pinchMidX - shajraPanX) / prevZoom) * nextZoom;
+          shajraPanY = pinchMidY - ((pinchMidY - shajraPanY) / prevZoom) * nextZoom;
+          shajraZoom = nextZoom;
+          applyShajraTransform_();
+        } else if (e.touches.length === 1 && dragging) {
+          e.preventDefault();
+          shajraPanX = origX + (e.touches[0].clientX - startX);
+          shajraPanY = origY + (e.touches[0].clientY - startY);
+          applyShajraTransform_();
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchend', function (e) {
+        if (e.touches.length < 2) pinchDist = 0;
+        if (e.touches.length === 0) dragging = false;
+      });
+    }
+
+    function populateShajraFilterDropdown_(shaykhMap, allVerifiedRels) {
+      const sel = document.getElementById('shajraTypeFilter');
+      if (!sel) return;
+      const curVal = sel.value || '';
+
+      const relTypes = [];
+      allVerifiedRels.forEach(function (r) {
+        if (r && r.relationType && relTypes.indexOf(r.relationType) === -1) {
+          relTypes.push(r.relationType);
+        }
+      });
+
+      const inDeg = {};
+      const outEdges = {};
+      allVerifiedRels.forEach(function (r) {
+        if (!r || !shaykhMap[r.fromShaykhId] || !shaykhMap[r.toShaykhId]) return;
+        inDeg[r.toShaykhId] = (inDeg[r.toShaykhId] || 0) + 1;
+        if (!outEdges[r.fromShaykhId]) outEdges[r.fromShaykhId] = [];
+        outEdges[r.fromShaykhId].push(r);
+      });
+
+      const chainOptions = [];
+      Object.keys(shaykhMap).forEach(function (id) {
+        const outs = outEdges[id] || [];
+        if ((inDeg[id] || 0) === 0 && outs.length === 1 && (inDeg[outs[0].toShaykhId] || 0) >= 3) {
+          chainOptions.push(shaykhMap[id]);
+        }
+      });
+      chainOptions.sort(function (a, b) {
+        return (Number(a.orderNo) || 0) - (Number(b.orderNo) || 0);
+      });
+
+      let html = '<option value="">تمام سلاسل و نسبتیں</option>';
+      if (chainOptions.length) {
+        html += '<optgroup label="متصل سلاسل و شجرات (' + chainOptions.length + ')">';
+        chainOptions.forEach(function (c) {
+          html += '<option value="CHAIN:' + escAttr(c.shaykhId) + '">' + esc(c.fullName) + '</option>';
+        });
+        html += '</optgroup>';
+      }
+      if (relTypes.length) {
+        html += '<optgroup label="مصدقہ نسبت کی نوعیت">';
+        relTypes.forEach(function (rt) {
+          html += '<option value="REL:' + escAttr(rt) + '">' + esc(rt) + '</option>';
+        });
+        html += '</optgroup>';
+      }
+      sel.innerHTML = html;
+      if (curVal && Array.from(sel.options).some(function (o) { return o.value === curVal; })) {
+        sel.value = curVal;
+      }
+    }
+
+    function detectShajraCycles_(nodeIds, outEdges) {
+      const state = {}; // 0=unvisited, 1=visiting, 2=done
+      let hasCycle = false;
+      const dfs = function (u) {
+        state[u] = 1;
+        const outs = outEdges[u] || [];
+        for (let i = 0; i < outs.length; i++) {
+          const v = outs[i].toShaykhId;
+          if (state[v] === 1) { hasCycle = true; continue; }
+          if (!state[v]) dfs(v);
+        }
+        state[u] = 2;
+      };
+      nodeIds.forEach(function (id) {
+        if (!state[id]) dfs(id);
+      });
+      return hasCycle;
+    }
+
+    // 100% Dynamic Layered DAG Builder with Cycle Detection & Invalid Relation Guard
+    function buildShajraDynamicGraph_(shaykhMap, allVerifiedRels, filterValue) {
+      let invalidCount = 0;
+      const cleanRels = allVerifiedRels.filter(function (r) {
+        if (!r || !r.fromShaykhId || !r.toShaykhId || r.fromShaykhId === r.toShaykhId) {
+          invalidCount++;
+          return false;
+        }
+        if (!shaykhMap[r.fromShaykhId] || !shaykhMap[r.toShaykhId]) {
+          invalidCount++;
+          return false;
+        }
+        return true;
+      });
+
+      let activeRels = cleanRels;
+      if (filterValue) {
+        if (filterValue.indexOf('CHAIN:') === 0) {
+          const chainId = filterValue.slice(6);
+          const keepNodes = new Set([chainId]);
+          const q = [chainId];
+          while (q.length) {
+            const cur = q.shift();
+            cleanRels.forEach(function (r) {
+              if (r.fromShaykhId === cur && !keepNodes.has(r.toShaykhId)) {
+                keepNodes.add(r.toShaykhId);
+                q.push(r.toShaykhId);
+              }
+            });
+          }
+          activeRels = cleanRels.filter(function (r) {
+            return keepNodes.has(r.fromShaykhId) && keepNodes.has(r.toShaykhId);
+          });
+        } else if (filterValue.indexOf('REL:') === 0) {
+          const rt = filterValue.slice(4);
+          activeRels = cleanRels.filter(function (r) { return r.relationType === rt; });
+        } else {
+          activeRels = cleanRels.filter(function (r) { return r.relationType === filterValue; });
+        }
+      }
+
+      const inEdges = {};
+      const outEdges = {};
+      const nodeIds = new Set();
+
+      activeRels.forEach(function (r) {
+        nodeIds.add(r.fromShaykhId);
+        nodeIds.add(r.toShaykhId);
+        if (!outEdges[r.fromShaykhId]) outEdges[r.fromShaykhId] = [];
+        if (!inEdges[r.toShaykhId]) inEdges[r.toShaykhId] = [];
+        outEdges[r.fromShaykhId].push(r);
+        inEdges[r.toShaykhId].push(r);
+      });
+
+      const hasCycle = detectShajraCycles_(nodeIds, outEdges);
+
+      // Dynamically detect central personality (highest total degree, tie-broken by inDegree)
+      let centralId = '';
+      let maxDeg = -1;
+      let maxIn = -1;
+      nodeIds.forEach(function (id) {
+        const ind = (inEdges[id] || []).length;
+        const outd = (outEdges[id] || []).length;
+        const deg = ind + outd;
+        if (deg > maxDeg || (deg === maxDeg && ind > maxIn)) {
+          maxDeg = deg;
+          maxIn = ind;
+          centralId = id;
+        }
+      });
+
+      // Longest-path topological layering (cycle-safe bounded relaxation)
+      const layer = {};
+      nodeIds.forEach(function (id) { layer[id] = 0; });
+      const maxIter = Math.max(1, nodeIds.size);
+      for (let it = 0; it < maxIter; it++) {
+        let changed = false;
+        activeRels.forEach(function (r) {
+          const nextL = (layer[r.fromShaykhId] || 0) + 1;
+          if (nextL <= maxIter && nextL > (layer[r.toShaykhId] || 0)) {
+            layer[r.toShaykhId] = nextL;
+            changed = true;
+          }
+        });
+        if (!changed) break;
+      }
+
+      // Detect converging root sources dynamically (inDegree === 0, outDegree === 1 feeding central/deep target)
+      const convergingByTarget = {};
+      nodeIds.forEach(function (id) {
+        const ind = (inEdges[id] || []).length;
+        const outs = outEdges[id] || [];
+        if (ind === 0 && outs.length === 1) {
+          const targetId = outs[0].toShaykhId;
+          if ((layer[targetId] || 0) >= 2 && (inEdges[targetId] || []).length >= 3) {
+            if (!convergingByTarget[targetId]) convergingByTarget[targetId] = [];
+            convergingByTarget[targetId].push(id);
+          }
+        }
+      });
+
+      const activeConvGroups = {};
+      Object.keys(convergingByTarget).forEach(function (targetId) {
+        const list = convergingByTarget[targetId];
+        if (list.length >= 3) {
+          activeConvGroups[targetId] = list.sort(function (a, b) {
+            return (Number(shaykhMap[a].orderNo) || 0) - (Number(shaykhMap[b].orderNo) || 0);
+          });
+          list.forEach(function (srcId) {
+            layer[srcId] = Math.max(0, (layer[targetId] || 1) - 1);
+          });
+          if (!shajraConvergingInitialized) {
+            shajraCollapsedConverging.add(targetId);
+          }
+        }
+      });
+      shajraConvergingInitialized = true;
+
+      // Determine hidden downstream nodes from collapsed parent nodes
+      const hiddenDownstream = new Set();
+      let progress = true;
+      while (progress) {
+        progress = false;
+        nodeIds.forEach(function (id) {
+          if (hiddenDownstream.has(id)) return;
+          const ins = inEdges[id] || [];
+          if (!ins.length) return;
+          const allParentsBlocked = ins.every(function (r) {
+            return shajraCollapsedNodes.has(r.fromShaykhId) || hiddenDownstream.has(r.fromShaykhId);
+          });
+          if (allParentsBlocked) {
+            hiddenDownstream.add(id);
+            progress = true;
+          }
+        });
+      }
+
+      const visibleIds = new Set();
+      const summaryNodes = [];
+      const visibleEdges = [];
+      const collapsedConvSourceSet = new Set();
+
+      Object.keys(activeConvGroups).forEach(function (targetId) {
+        if (shajraCollapsedConverging.has(targetId) && !hiddenDownstream.has(targetId)) {
+          const list = activeConvGroups[targetId];
+          list.forEach(function (srcId) { collapsedConvSourceSet.add(srcId); });
+          const sumId = '__conv__' + targetId;
+          summaryNodes.push({
+            id: sumId,
+            isSummary: true,
+            targetId: targetId,
+            sourceIds: list,
+            layer: Math.max(0, (layer[targetId] || 1) - 1)
+          });
+          visibleEdges.push({
+            relId: 'SUM-' + targetId,
+            fromId: sumId,
+            toId: targetId,
+            relationType: 'متصل اسناد (' + list.length + ')',
+            isSummaryEdge: true
+          });
+        }
+      });
+
+      nodeIds.forEach(function (id) {
+        if (!hiddenDownstream.has(id) && !collapsedConvSourceSet.has(id)) {
+          visibleIds.add(id);
+        }
+      });
+
+      activeRels.forEach(function (r) {
+        if (visibleIds.has(r.fromShaykhId) && visibleIds.has(r.toShaykhId)) {
+          visibleEdges.push({
+            relId: r.relId,
+            fromId: r.fromShaykhId,
+            toId: r.toShaykhId,
+            relationType: r.relationType,
+            dateNote: r.dateNote,
+            refIds: r.refIds || []
+          });
+        }
+      });
+
+      return {
+        nodeIds: nodeIds,
+        visibleIds: visibleIds,
+        summaryNodes: summaryNodes,
+        visibleEdges: visibleEdges,
+        inEdges: inEdges,
+        outEdges: outEdges,
+        layer: layer,
+        centralId: centralId,
+        activeConvGroups: activeConvGroups,
+        activeRels: activeRels,
+        invalidCount: invalidCount,
+        hasCycle: hasCycle
+      };
+    }
+
+    function shajraEdgeStyle_(relType) {
+      if (relType === 'بیعت') {
+        return { stroke: '#245744', dash: '', marker: 'url(#arrBayat)' };
+      }
+      if (relType === 'روحانی نسبت') {
+        return { stroke: '#2D6A56', dash: '5,4', marker: 'url(#arrSpiritual)' };
+      }
+      return { stroke: '#A9874F', dash: '', marker: 'url(#arrIjazat)' };
+    }
+
+    function renderShajraView(shouldAutoFit) {
+      const canvas = document.getElementById('shajraCanvas');
+      const svg = document.getElementById('shajraSvg');
+      const world = document.getElementById('shajraWorld');
+      if (!canvas || !svg || !world) return;
+
+      const shaykhMap = {};
+      (heritagePublicData.shaykhs || []).forEach(function (s) {
+        if (s && s.shaykhId) shaykhMap[s.shaykhId] = s;
+      });
+      const allVerifiedRels = (heritagePublicData.shajraRelations || []).slice();
+      populateShajraFilterDropdown_(shaykhMap, allVerifiedRels);
+
+      const filterValue = ((document.getElementById('shajraTypeFilter') || {}).value || '').trim();
+
+      const linkedSet = new Set();
+      allVerifiedRels.forEach(function (r) {
+        if (shaykhMap[r.fromShaykhId] && shaykhMap[r.toShaykhId]) {
+          linkedSet.add(r.fromShaykhId);
+          linkedSet.add(r.toShaykhId);
+        }
+      });
+      const unlinkedList = (heritagePublicData.shaykhs || []).filter(function (s) {
+        return s && s.shaykhId && !linkedSet.has(s.shaykhId);
+      });
+      renderShajraUnlinked_(unlinkedList);
+
+      const graph = buildShajraDynamicGraph_(shaykhMap, allVerifiedRels, filterValue);
+      shajraLastGraph = graph;
+
+      const statsEl = document.getElementById('shajraStatsReadout');
+      if (statsEl) {
+        const refCnt = (heritagePublicData.references || []).length;
+        statsEl.textContent = (heritagePublicData.shaykhs || []).length + ' شخصیات | ' + allVerifiedRels.length + ' مصدقہ نسبتیں | ' + refCnt + ' حوالہ جات';
+      }
+
+      if (!graph.visibleIds.size) {
+        canvas.innerHTML = '<div class="card" style="position:static;margin:24px;text-align:center;">منتخب فلٹر کے مطابق کوئی مصدقہ نسبت موجود نہیں۔</div>';
+        svg.innerHTML = '';
         return;
       }
 
-      canvas.innerHTML = rels.map(function (r) {
-        const fromS = shaykhMap[r.fromShaykhId];
-        const toS = shaykhMap[r.toShaykhId];
-        if (!fromS || !toS) return '';
-        return '<div class="shajra-edge-card">' +
-          '<button type="button" class="shajra-node-btn" onclick="openShaykhProfile(\'' + escAttr(fromS.shaykhId) + '\')">' +
-            '<strong>' + esc(fromS.fullName) + '</strong>' +
-            (fromS.laqab ? '<div style="font-size:13px;color:var(--text-muted);">' + esc(fromS.laqab) + '</div>' : '') +
-          '</button>' +
-          '<div class="shajra-connector" aria-label="' + escAttr(r.relationType) + '">' +
-            '<span class="rel-badge">' + esc(r.relationType) + '</span>' +
-            '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
-            (r.dateNote ? '<span style="font-size:12px;color:var(--text-muted);">' + esc(r.dateNote) + '</span>' : '') +
-          '</div>' +
-          '<button type="button" class="shajra-node-btn" onclick="openShaykhProfile(\'' + escAttr(toS.shaykhId) + '\')">' +
-            '<strong>' + esc(toS.fullName) + '</strong>' +
-            (toS.laqab ? '<div style="font-size:13px;color:var(--text-muted);">' + esc(toS.laqab) + '</div>' : '') +
-          '</button>' +
-        '</div>';
+      const isMob = isShajraMobileMode_();
+      const dims = getShajraNodeDims_();
+      const padX = isMob ? 24 : 36;
+      const padY = isMob ? 20 : 28;
+
+      const convChainSet = new Set();
+      Object.keys(graph.activeConvGroups).forEach(function (tId) {
+        if (!shajraCollapsedConverging.has(tId)) {
+          graph.activeConvGroups[tId].forEach(function (cid) {
+            convChainSet.add(cid);
+          });
+        }
+      });
+
+      const summaryByTarget = {};
+      graph.summaryNodes.forEach(function (sn) {
+        summaryByTarget[sn.targetId] = sn;
+      });
+
+      const pos = {};
+      const nodeSize = function (id, isSummary) {
+        if (isSummary) return { w: isMob ? 226 : 220, h: 46 };
+        if (id === graph.centralId) return { w: dims.cw, h: dims.ch };
+        return { w: dims.w, h: dims.h };
+      };
+
+      const centralId = graph.centralId;
+      const visibleSet = graph.visibleIds;
+
+      // Descendants strictly reachable downward from centralId
+      const descChildren = {};
+      const descSet = new Set();
+      if (centralId && visibleSet.has(centralId)) {
+        const qD = [centralId];
+        const visD = new Set([centralId]);
+        while (qD.length) {
+          const cur = qD.shift();
+          const kids = (graph.outEdges[cur] || [])
+            .map(function (e) { return e.toShaykhId || e.toId; })
+            .filter(function (tid) { return visibleSet.has(tid) && !convChainSet.has(tid) && !visD.has(tid); })
+            .sort(function (a, b) { return ((shaykhMap[a] && shaykhMap[a].orderNo) || 999) - ((shaykhMap[b] && shaykhMap[b].orderNo) || 999); });
+          descChildren[cur] = kids;
+          kids.forEach(function (tid) {
+            visD.add(tid);
+            descSet.add(tid);
+            qD.push(tid);
+          });
+        }
+      }
+
+      // Primary unbroken spine ancestors (never interrupted by converging chains!)
+      const spineAncestors = Array.from(visibleSet).filter(function (id) {
+        return id !== centralId && !convChainSet.has(id) && !descSet.has(id);
+      }).sort(function (a, b) {
+        const la = graph.layer[a] || 0;
+        const lb = graph.layer[b] || 0;
+        if (la !== lb) return la - lb;
+        return ((shaykhMap[a] && shaykhMap[a].orderNo) || 999) - ((shaykhMap[b] && shaykhMap[b].orderNo) || 999);
+      });
+
+      const convArr = Array.from(convChainSet).sort(function (a, b) {
+        return ((shaykhMap[a] && shaykhMap[a].orderNo) || 999) - ((shaykhMap[b] && shaykhMap[b].orderNo) || 999);
+      });
+
+      let totalW = 400;
+      let totalH = 400;
+      let svgPaths = [];
+
+      if (isMob) {
+        // ===== MOBILE: UNBROKEN PRIMARY SPINE AT TOP + 14 CONVERGING SILSILAS AS SIDE-TRUNK BRANCH BELOW =====
+        const spineX = padX + 34; // left corridor reserved for upward collector trunk into SHK-006
+        let curY = padY;
+        const rightMarginTrackX = spineX + dims.cw + 22;
+
+        // 1. Unbroken Primary Ancestor Spine (SHK-001 -> SHK-002 -> SHK-003 -> SHK-004)
+        spineAncestors.forEach(function (id) {
+          const sz = nodeSize(id, false);
+          pos[id] = { x: spineX, y: curY, w: sz.w, h: sz.h };
+          curY += sz.h + dims.vGap;
+        });
+
+        // 2. Central Node (SHK-006) DIRECTLY below SHK-004!
+        if (centralId && visibleSet.has(centralId)) {
+          const sz = nodeSize(centralId, false);
+          pos[centralId] = { x: spineX, y: curY, w: sz.w, h: sz.h };
+          curY += sz.h + dims.vGap;
+        }
+
+        // 3. Descendants recursively indented vertically directly below SHK-006 (SHK-013, etc.)
+        const layoutDescMob = function (parentId, depth) {
+          const kids = descChildren[parentId] || [];
+          kids.forEach(function (kid) {
+            const sz = nodeSize(kid, false);
+            const kx = spineX + Math.min(depth, 4) * dims.indentX;
+            pos[kid] = { x: kx, y: curY, w: sz.w, h: sz.h };
+            curY += sz.h + dims.vGap;
+            layoutDescMob(kid, depth + 1);
+          });
+        };
+        if (centralId && pos[centralId]) layoutDescMob(centralId, 1);
+
+        // 4. Converging Silsila Chains (SHK-101..114) placed cleanly BELOW with upward left-corridor trunk into SHK-006
+        const convTrunkX = padX + 8;
+        if (convArr.length > 0) {
+          curY += 12;
+          const branchX = spineX + 10;
+          convArr.forEach(function (cid) {
+            const sz = nodeSize(cid, false);
+            pos[cid] = { x: branchX, y: curY, w: sz.w, h: sz.h };
+            curY += sz.h + 12;
+          });
+        } else if (centralId && summaryByTarget[centralId]) {
+          curY += 8;
+          const sn = summaryByTarget[centralId];
+          const sz = nodeSize(sn.id, true);
+          pos[sn.id] = { x: spineX + 10, y: curY, w: sz.w, h: sz.h, isSummary: true, summary: sn };
+          curY += sz.h + 16;
+        }
+
+        let maxR = rightMarginTrackX + 16;
+        Object.keys(pos).forEach(function (id) {
+          const p = pos[id];
+          if (p.x + p.w + padX > maxR) maxR = p.x + p.w + padX;
+        });
+        totalW = Math.max(348, Math.round(maxR));
+        totalH = Math.max(360, Math.round(curY + padY));
+
+        const drawPathM = function (d, relType, isHi, isDim) {
+          const st = shajraEdgeStyle_(relType);
+          const sw = isHi ? 3.2 : 2.0;
+          const op = isDim ? 0.2 : 0.92;
+          svgPaths.push(
+            '<path d="' + d + '" fill="none" stroke="' + st.stroke + '" stroke-width="' + sw + '"' +
+            (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') +
+            ' stroke-linecap="round" stroke-linejoin="round" opacity="' + op + '" marker-end="' + st.marker + '"/>'
+          );
+        };
+
+        // Upward left-corridor collector trunk from 14 converging Silsilas -> SHK-006 left port
+        if (convArr.length > 0 && centralId && pos[centralId]) {
+          const cp = pos[centralId];
+          const lastP = pos[convArr[convArr.length - 1]];
+          const lastY = lastP.y + lastP.h / 2;
+          const targetY = cp.y + cp.h / 2;
+          const anyHi = convArr.some(function (cid) { return shajraHighlightedIds.has(cid) && shajraHighlightedIds.has(centralId); });
+          const anyDim = shajraHighlightedIds.size > 0 && !anyHi;
+          svgPaths.push(
+            '<path d="M ' + convTrunkX + ' ' + lastY + ' V ' + targetY + ' H ' + (cp.x - 5) + '" fill="none" stroke="#A9874F" stroke-width="' + (anyHi ? 3.2 : 2.1) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (anyDim ? 0.2 : 0.92) + '" marker-end="url(#arrIjazat)"/>'
+          );
+          convArr.forEach(function (cid) {
+            const p = pos[cid];
+            const rel = graph.visibleEdges.find(function (e) { return e.fromId === cid && e.toId === centralId; });
+            const st = shajraEdgeStyle_(rel ? rel.relationType : 'اجازت/خلافت');
+            const hi = shajraHighlightedIds.has(cid) && shajraHighlightedIds.has(centralId);
+            const dim = shajraHighlightedIds.size > 0 && !hi;
+            const cy = p.y + p.h / 2;
+            svgPaths.push(
+              '<path d="M ' + p.x + ' ' + cy + ' H ' + convTrunkX + '" fill="none" stroke="' + st.stroke + '" stroke-width="' + (hi ? 3.0 : 1.9) + '"' +
+              (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') +
+              ' opacity="' + (dim ? 0.2 : 0.92) + '"/>'
+            );
+          });
+        }
+
+        // Summary node connector on mobile -> upward left trunk into SHK-006
+        graph.summaryNodes.forEach(function (sn) {
+          const p1 = pos[sn.id];
+          const p2 = pos[sn.targetId];
+          if (!p1 || !p2) return;
+          drawPathM(
+            'M ' + p1.x + ' ' + (p1.y + p1.h / 2) +
+            ' H ' + convTrunkX +
+            ' V ' + (p2.y + p2.h / 2) +
+            ' H ' + (p2.x - 5),
+            'اجازت/خلافت', false, false
+          );
+        });
+
+        // All primary spine & descendant edges on Mobile
+        graph.visibleEdges.forEach(function (e) {
+          if (convChainSet.has(e.fromId)) return;
+          const p1 = pos[e.fromId];
+          const p2 = pos[e.toId];
+          if (!p1 || !p2) return;
+          const hi = shajraHighlightedIds.has(e.fromId) && shajraHighlightedIds.has(e.toId);
+          const dim = shajraHighlightedIds.size > 0 && !hi;
+
+          const hasIntervening = Object.keys(pos).some(function (oid) {
+            if (oid === e.fromId || oid === e.toId) return false;
+            const op = pos[oid];
+            return op.y > p1.y && op.y < p2.y && op.x < p1.x + p1.w && op.x + op.w > p1.x;
+          });
+
+          if (hasIntervening) {
+            const x1 = p1.x + p1.w;
+            const y1 = p1.y + p1.h / 2;
+            const x2 = p2.x + p2.w;
+            const y2 = p2.y + p2.h / 2;
+            drawPathM('M ' + x1 + ' ' + y1 + ' H ' + rightMarginTrackX + ' V ' + y2 + ' H ' + (x2 + 5), e.relationType, hi, dim);
+          } else if (p2.x > p1.x + 8) {
+            const bx = p1.x + 18;
+            drawPathM('M ' + bx + ' ' + (p1.y + p1.h) + ' V ' + (p2.y + p2.h / 2) + ' H ' + (p2.x - 5), e.relationType, hi, dim);
+          } else {
+            const cx = p1.x + Math.min(p1.w, p2.w) / 2;
+            drawPathM('M ' + cx + ' ' + (p1.y + p1.h) + ' V ' + (p2.y - 5), e.relationType, hi, dim);
+          }
+        });
+
+      } else {
+        // ===== DESKTOP: UNBROKEN PRIMARY VERTICAL SPINE ON RIGHT/CENTER + 14 CONVERGING SILSILAS IN CLEAN SIDE WING ON LEFT =====
+        // 1. Measure descendant subtree widths bottom-up
+        const subW = {};
+        const measureSubtree = function (id) {
+          const sz = nodeSize(id, false);
+          const kids = descChildren[id] || [];
+          if (!kids.length) {
+            subW[id] = sz.w;
+            return sz.w;
+          }
+          let sum = 0;
+          kids.forEach(function (kid, idx) {
+            sum += measureSubtree(kid) + (idx > 0 ? dims.hGap : 0);
+          });
+          subW[id] = Math.max(sz.w, sum);
+          return subW[id];
+        };
+        if (centralId && visibleSet.has(centralId)) measureSubtree(centralId);
+
+        // 2. Side wing geometry for 14 converging Silsilas (2 crisp vertical columns of 7 on the left, NEVER between SHK-004 and SHK-006!)
+        const convColCount = convArr.length > 7 ? 2 : (convArr.length > 0 ? 1 : 0);
+        const convPerCol = convColCount ? Math.ceil(convArr.length / convColCount) : 0;
+        const convNodeW = 204;
+        const convNodeH = 60;
+        const convColGap = 42; // room for clean orthogonal bus between columns
+        const convRowGap = 14;
+        const wingWidth = convColCount
+          ? (convColCount * convNodeW + (convColCount - 1) * convColGap + 56)
+          : (centralId && summaryByTarget[centralId] ? 270 : 0);
+
+        const descTotalW = (centralId && subW[centralId]) ? subW[centralId] : dims.cw;
+        const spineBlockW = Math.max(dims.cw + 80, descTotalW + 40);
+        const spineCenterX = padX + wingWidth + Math.round(spineBlockW / 2);
+
+        // 3. Place UNBROKEN Primary Spine (SHK-001 -> SHK-002 -> SHK-003 -> SHK-004 -> SHK-006 -> SHK-013)
+        const spineLayers = {};
+        spineAncestors.forEach(function (id) {
+          const lv = graph.layer[id] || 0;
+          if (!spineLayers[lv]) spineLayers[lv] = [];
+          spineLayers[lv].push(id);
+        });
+        const spineLayerKeys = Object.keys(spineLayers).map(Number).sort(function (a, b) { return a - b; });
+
+        let curY = padY;
+        spineLayerKeys.forEach(function (lv) {
+          const arr = spineLayers[lv];
+          const rowW = arr.length * dims.w + (arr.length - 1) * dims.hGap;
+          let x = Math.round(spineCenterX - rowW / 2);
+          arr.forEach(function (id) {
+            const sz = nodeSize(id, false);
+            pos[id] = { x: x, y: curY, w: sz.w, h: sz.h };
+            x += sz.w + dims.hGap;
+          });
+          curY += dims.h + dims.vGap;
+        });
+
+        // Central node (SHK-006) sits DIRECTLY beneath SHK-004!
+        if (centralId && visibleSet.has(centralId)) {
+          const sz = nodeSize(centralId, false);
+          pos[centralId] = { x: Math.round(spineCenterX - sz.w / 2), y: curY, w: sz.w, h: sz.h };
+          curY += sz.h + dims.vGap;
+        }
+
+        // Descendants recursively below SHK-006
+        let maxBottomY = curY;
+        const placeDescDesktop = function (parentId, topY) {
+          const kids = descChildren[parentId] || [];
+          if (!kids.length) return;
+          let sumW = 0;
+          kids.forEach(function (kid, idx) { sumW += subW[kid] + (idx > 0 ? dims.hGap : 0); });
+          const pp = pos[parentId];
+          let x = Math.round((pp.x + pp.w / 2) - sumW / 2);
+          kids.forEach(function (kid) {
+            const sz = nodeSize(kid, false);
+            const kw = subW[kid];
+            const kx = Math.round(x + (kw - sz.w) / 2);
+            pos[kid] = { x: kx, y: topY, w: sz.w, h: sz.h };
+            if (topY + sz.h > maxBottomY) maxBottomY = topY + sz.h;
+            placeDescDesktop(kid, topY + sz.h + dims.vGap);
+            x += kw + dims.hGap;
+          });
+        };
+        if (centralId && pos[centralId]) {
+          placeDescDesktop(centralId, pos[centralId].y + pos[centralId].h + dims.vGap);
+        }
+
+        // 4. Place 14 Converging Silsila Chains cleanly in the Left Side Wing (aligned vertically alongside the spine!)
+        const convCols = [];
+        if (convArr.length > 0 && centralId && pos[centralId]) {
+          for (let c = 0; c < convColCount; c++) {
+            const slice = convArr.slice(c * convPerCol, (c + 1) * convPerCol);
+            convCols.push(slice);
+            const colX = padX + c * (convNodeW + convColGap);
+            let cy = padY + 6;
+            slice.forEach(function (cid) {
+              pos[cid] = { x: colX, y: cy, w: convNodeW, h: convNodeH };
+              if (cy + convNodeH > maxBottomY) maxBottomY = cy + convNodeH;
+              cy += convNodeH + convRowGap;
+            });
+          }
+        } else if (centralId && summaryByTarget[centralId] && pos[centralId]) {
+          const sn = summaryByTarget[centralId];
+          const sz = nodeSize(sn.id, true);
+          const cp = pos[centralId];
+          pos[sn.id] = {
+            x: Math.max(padX, cp.x - sz.w - 54),
+            y: Math.round(cp.y + (cp.h - sz.h) / 2),
+            w: sz.w,
+            h: sz.h,
+            isSummary: true,
+            summary: sn
+          };
+        }
+
+        let maxRightX = spineCenterX + Math.round(spineBlockW / 2) + padX;
+        Object.keys(pos).forEach(function (id) {
+          const p = pos[id];
+          if (p.x + p.w + 56 > maxRightX) maxRightX = p.x + p.w + 56;
+        });
+        totalW = Math.max(760, Math.round(maxRightX));
+        totalH = Math.max(460, Math.round(maxBottomY + padY + 14));
+
+        const drawPathD = function (d, relType, isHi, isDim) {
+          const st = shajraEdgeStyle_(relType);
+          const sw = isHi ? 3.2 : 2.1;
+          const op = isDim ? 0.2 : 0.92;
+          svgPaths.push(
+            '<path d="' + d + '" fill="none" stroke="' + st.stroke + '" stroke-width="' + sw + '"' +
+            (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') +
+            ' stroke-linecap="round" stroke-linejoin="round" opacity="' + op + '" marker-end="' + st.marker + '"/>'
+          );
+        };
+
+        // Side-wing orthogonal collector trunks -> enter SHK-006 left port (ZERO crossing!)
+        if (convCols.length > 0 && centralId && pos[centralId]) {
+          const cp = pos[centralId];
+          const targetY = cp.y + cp.h / 2;
+          const mainJoinX = padX + convColCount * convNodeW + (convColCount - 1) * convColGap + 24;
+          const anyHi = convArr.some(function (cid) { return shajraHighlightedIds.has(cid) && shajraHighlightedIds.has(centralId); });
+          const anyDim = shajraHighlightedIds.size > 0 && !anyHi;
+
+          convCols.forEach(function (colIds, cIdx) {
+            if (!colIds.length) return;
+            const colBusX = padX + cIdx * (convNodeW + convColGap) + convNodeW + 18;
+            const firstP = pos[colIds[0]];
+            const lastP = pos[colIds[colIds.length - 1]];
+            const topY = firstP.y + firstP.h / 2;
+            const botY = lastP.y + lastP.h / 2;
+            const colHi = colIds.some(function (cid) { return shajraHighlightedIds.has(cid) && shajraHighlightedIds.has(centralId); });
+            const colDim = shajraHighlightedIds.size > 0 && !colHi;
+
+            // Horizontal tap from each chain node right edge -> colBusX
+            colIds.forEach(function (cid) {
+              const p = pos[cid];
+              const rel = graph.visibleEdges.find(function (e) { return e.fromId === cid && e.toId === centralId; });
+              const st = shajraEdgeStyle_(rel ? rel.relationType : 'اجازت/خلافت');
+              const hi = shajraHighlightedIds.has(cid) && shajraHighlightedIds.has(centralId);
+              const dim = shajraHighlightedIds.size > 0 && !hi;
+              const cy = p.y + p.h / 2;
+              svgPaths.push(
+                '<path d="M ' + (p.x + p.w) + ' ' + cy + ' H ' + colBusX + '" fill="none" stroke="' + st.stroke + '" stroke-width="' + (hi ? 3.0 : 1.9) + '"' +
+                (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') + ' opacity="' + (dim ? 0.2 : 0.92) + '"/>'
+              );
+            });
+
+            if (cIdx < convCols.length - 1) {
+              // Left column bus drops below column 2 cleanly, then joins mainJoinX at bottom!
+              const underY = Math.max(botY, targetY) + 28;
+              if (underY + 24 > totalH) totalH = Math.round(underY + 34);
+              svgPaths.push(
+                '<path d="M ' + colBusX + ' ' + topY + ' V ' + underY + ' H ' + mainJoinX + ' V ' + targetY + '" fill="none" stroke="#A9874F" stroke-width="' + (colHi ? 3.0 : 2.0) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (colDim ? 0.2 : 0.88) + '"/>'
+              );
+            } else {
+              // Rightmost wing column bus connects vertically straight to targetY
+              const vTop = Math.min(topY, targetY);
+              const vBot = Math.max(botY, targetY);
+              svgPaths.push(
+                '<path d="M ' + colBusX + ' ' + vTop + ' V ' + vBot + '" fill="none" stroke="#A9874F" stroke-width="' + (colHi ? 3.0 : 2.0) + '" opacity="' + (colDim ? 0.2 : 0.88) + '"/>'
+              );
+              if (colBusX !== mainJoinX) {
+                svgPaths.push(
+                  '<path d="M ' + colBusX + ' ' + targetY + ' H ' + mainJoinX + '" fill="none" stroke="#A9874F" stroke-width="2.0" opacity="' + (colDim ? 0.2 : 0.88) + '"/>'
+                );
+              }
+            }
+          });
+
+          // Single clean horizontal trunk from mainJoinX -> SHK-006 left port
+          drawPathD('M ' + mainJoinX + ' ' + targetY + ' H ' + (cp.x - 5), 'اجازت/خلافت', anyHi, anyDim);
+        }
+
+        // Primary spine & descendant edges on Desktop
+        graph.visibleEdges.forEach(function (e) {
+          if (convChainSet.has(e.fromId)) return;
+          const p1 = pos[e.fromId];
+          const p2 = pos[e.toId];
+          if (!p1 || !p2) return;
+          const hi = shajraHighlightedIds.has(e.fromId) && shajraHighlightedIds.has(e.toId);
+          const dim = shajraHighlightedIds.size > 0 && !hi;
+
+          const x1 = p1.x + p1.w / 2;
+          const y1 = p1.y + p1.h;
+          const x2 = p2.x + p2.w / 2;
+          const y2 = p2.y;
+
+          const hasIntervening = Object.keys(pos).some(function (oid) {
+            if (oid === e.fromId || oid === e.toId) return false;
+            const op = pos[oid];
+            return op.y > p1.y && op.y < p2.y && op.x < Math.max(x1, x2) + 20 && (op.x + op.w) > Math.min(x1, x2) - 20;
+          });
+
+          if (hasIntervening) {
+            let maxRight = Math.max(p1.x + p1.w, p2.x + p2.w);
+            Object.keys(pos).forEach(function (oid) {
+              const op = pos[oid];
+              if (op.y > p1.y && op.y < p2.y && op.x > p1.x - 40 && op.x + op.w > maxRight) maxRight = op.x + op.w;
+            });
+            const laneX = maxRight + (e.relationType === 'بیعت' ? 28 : 42);
+            if (laneX + 24 > totalW) totalW = Math.round(laneX + 32);
+            drawPathD(
+              'M ' + (p1.x + p1.w) + ' ' + (p1.y + p1.h / 2) +
+              ' H ' + laneX +
+              ' V ' + (p2.y + p2.h / 2) +
+              ' H ' + (p2.x + p2.w + 5),
+              e.relationType, hi, dim
+            );
+          } else {
+            const midY = Math.round(y1 + (y2 - y1) / 2);
+            drawPathD('M ' + x1 + ' ' + y1 + ' V ' + midY + ' H ' + x2 + ' V ' + (y2 - 5), e.relationType, hi, dim);
+          }
+        });
+
+        // Summary node connector on Desktop -> direct horizontal line into SHK-006 left port
+        graph.summaryNodes.forEach(function (sn) {
+          const p1 = pos[sn.id];
+          const p2 = pos[sn.targetId];
+          if (!p1 || !p2) return;
+          drawPathD(
+            'M ' + (p1.x + p1.w) + ' ' + (p1.y + p1.h / 2) +
+            ' H ' + (p2.x - 5),
+            'اجازت/خلافت', false, false
+          );
+        });
+      }
+
+      shajraTreeBounds = { width: totalW, height: totalH };
+      world.style.width = totalW + 'px';
+      world.style.height = totalH + 'px';
+
+      svg.setAttribute('width', String(totalW));
+      svg.setAttribute('height', String(totalH));
+      svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + totalH);
+      svg.innerHTML =
+        '<defs>' +
+          '<marker id="arrIjazat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A9874F"/></marker>' +
+          '<marker id="arrBayat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#245744"/></marker>' +
+          '<marker id="arrSpiritual" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2D6A56"/></marker>' +
+        '</defs>' +
+        svgPaths.join('');
+
+      const nodeHtmlParts = [];
+      Object.keys(pos).forEach(function (id) {
+        const p = pos[id];
+        if (p.isSummary && p.summary) {
+          const sn = p.summary;
+          nodeHtmlParts.push(
+            '<div class="shajra-name-node is-summary" role="button" tabindex="0"' +
+            ' style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px;"' +
+            ' onclick="toggleShajraConverging(\'' + escAttr(sn.targetId) + '\')">' +
+              '<span class="sn-name">' + esc(sn.count + ' دیگر سلاسلِ طریقت — کھولیں') + '</span>' +
+            '</div>'
+          );
+          return;
+        }
+        const s = shaykhMap[id];
+        if (!s) return;
+        const isCentral = id === centralId;
+        const isHi = shajraHighlightedIds.has(id);
+        const isDim = shajraHighlightedIds.size > 0 && !isHi;
+        const isSearch = shajraSearchMatchIds.has(id);
+        const hasKids = ((descChildren[id] || []).length > 0 || shajraCollapsedNodes.has(id));
+        const isCollapsed = shajraCollapsedNodes.has(id);
+
+        const cls = [
+          'shajra-name-node',
+          isCentral ? 'is-central' : '',
+          isHi ? 'is-highlighted' : '',
+          isDim ? 'is-dimmed' : '',
+          isSearch ? 'is-search-match' : ''
+        ].filter(Boolean).join(' ');
+
+        const toggleBtn = hasKids
+          ? '<button type="button" class="shajra-node-toggle-dot" title="' + (isCollapsed ? 'شاخ کھولیں' : 'شاخ سمیٹیں') + '" aria-label="' + (isCollapsed ? 'شاخ کھولیں' : 'شاخ سمیٹیں') + '" onclick="event.stopPropagation();toggleShajraNodeBranch(\'' + escAttr(id) + '\')">' + (isCollapsed ? '+' : '−') + '</button>'
+          : '';
+
+        nodeHtmlParts.push(
+          '<div class="' + cls + '" data-shajra-id="' + escAttr(id) + '" role="button" tabindex="0"' +
+          ' style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px;"' +
+          ' onclick="openShajraNodeProfile(\'' + escAttr(id) + '\')">' +
+            '<span class="sn-name">' + esc(s.fullName || id) + '</span>' +
+            toggleBtn +
+          '</div>'
+        );
+      });
+
+      canvas.innerHTML = nodeHtmlParts.join('');
+      bindShajraPanZoom_();
+
+      if (shouldAutoFit) {
+        if (isMob) {
+          resetShajraView();
+        } else {
+          fitShajraToScreen();
+        }
+      } else {
+        applyShajraTransform_();
+      }
+    }
+
+    function renderShajraUnlinked_(list) {
+      const wrap = document.getElementById('shajraUnlinkedWrap');
+      const grid = document.getElementById('shajraUnlinkedGrid');
+      const cnt = document.getElementById('shajraUnlinkedCount');
+      if (!wrap || !grid) return;
+      if (!list || !list.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      if (cnt) cnt.textContent = list.length + ' شخصیات';
+      grid.innerHTML = list.map(function (s) {
+        const isMatch = shajraSearchMatchIds.has(s.shaykhId);
+        return '<button type="button" class="shajra-unlinked-name-node' + (isMatch ? ' is-search-match' : '') + '"' +
+          ' data-unlinked-id="' + escAttr(s.shaykhId) + '"' +
+          ' onclick="openShajraNodeProfile(\'' + escAttr(s.shaykhId) + '\')">' +
+          esc(s.fullName || s.shaykhId) +
+        '</button>';
       }).join('');
+    }
+
+    function toggleShajraNodeBranch(id) {
+      if (shajraCollapsedNodes.has(id)) shajraCollapsedNodes.delete(id);
+      else shajraCollapsedNodes.add(id);
+      renderShajraView(false);
+    }
+
+    function toggleShajraConverging(targetId) {
+      if (shajraCollapsedConverging.has(targetId)) shajraCollapsedConverging.delete(targetId);
+      else shajraCollapsedConverging.add(targetId);
+      renderShajraView(true);
+    }
+
+    function expandAllShajraBranches() {
+      shajraCollapsedNodes.clear();
+      shajraCollapsedConverging.clear();
+      renderShajraView(true);
+    }
+
+    function collapseAllShajraBranches() {
+      shajraCollapsedNodes.clear();
+      shajraCollapsedConverging.clear();
+      if (shajraLastGraph) {
+        Object.keys(shajraLastGraph.activeConvGroups || {}).forEach(function (tId) {
+          shajraCollapsedConverging.add(tId);
+        });
+        if (shajraLastGraph.centralId && (shajraLastGraph.outEdges[shajraLastGraph.centralId] || []).length) {
+          shajraCollapsedNodes.add(shajraLastGraph.centralId);
+        }
+      }
+      renderShajraView(true);
+    }
+
+    function handleShajraSearch() {
+      const q = ((document.getElementById('shajraSearchInput') || {}).value || '').trim().toLowerCase();
+      shajraSearchMatchIds.clear();
+      if (!q) {
+        renderShajraView(false);
+        return;
+      }
+      const shaykhs = heritagePublicData.shaykhs || [];
+      const rels = heritagePublicData.shajraRelations || [];
+      let firstConnectedMatch = '';
+
+      shaykhs.forEach(function (s) {
+        const hay = [s.fullName, s.laqab, s.shortBio, s.shaykhId, s.statusInOrder].join(' ').toLowerCase();
+        if (hay.indexOf(q) !== -1) {
+          shajraSearchMatchIds.add(s.shaykhId);
+        }
+      });
+      rels.forEach(function (r) {
+        const hay = [r.relationType, r.dateNote, r.relId].join(' ').toLowerCase();
+        if (hay.indexOf(q) !== -1) {
+          shajraSearchMatchIds.add(r.fromShaykhId);
+          shajraSearchMatchIds.add(r.toShaykhId);
+        }
+      });
+
+      if (shajraLastGraph) {
+        Object.keys(shajraLastGraph.activeConvGroups || {}).forEach(function (tId) {
+          const srcs = shajraLastGraph.activeConvGroups[tId] || [];
+          if (srcs.some(function (sid) { return shajraSearchMatchIds.has(sid); })) {
+            shajraCollapsedConverging.delete(tId);
+          }
+        });
+        shajraCollapsedNodes.clear();
+      }
+
+      renderShajraView(false);
+
+      shajraSearchMatchIds.forEach(function (id) {
+        if (!firstConnectedMatch && document.querySelector('[data-shajra-id="' + id + '"]')) {
+          firstConnectedMatch = id;
+        }
+      });
+      if (firstConnectedMatch) {
+        const el = document.querySelector('[data-shajra-id="' + firstConnectedMatch + '"]');
+        const vp = document.getElementById('shajraViewport');
+        if (el && vp && vp.clientWidth > 0) {
+          const dims = getShajraNodeDims_();
+          const nx = parseFloat(el.style.left) + dims.w / 2;
+          const ny = parseFloat(el.style.top) + dims.h / 2;
+          shajraPanX = (vp.clientWidth / 2) - nx * shajraZoom;
+          shajraPanY = (vp.clientHeight / 2) - ny * shajraZoom;
+          applyShajraTransform_();
+        }
+      }
+    }
+
+    function clearShajraHighlights() {
+      shajraHighlightedIds.clear();
+      shajraSearchMatchIds.clear();
+      const inp = document.getElementById('shajraSearchInput');
+      if (inp) inp.value = '';
+      renderShajraView(true);
+    }
+
+    function openShajraNodeProfile(shaykhId) {
+      const shaykhMap = {};
+      const refMap = {};
+      (heritagePublicData.shaykhs || []).forEach(function (s) { shaykhMap[s.shaykhId] = s; });
+      (heritagePublicData.references || []).forEach(function (rf) { refMap[rf.refId] = rf; });
+      const s = shaykhMap[shaykhId];
+      if (!s) return;
+
+      shajraSavedView = { x: shajraPanX, y: shajraPanY, z: shajraZoom };
+      shajraSelectedId = shaykhId;
+
+      const nameEl = document.getElementById('shajraProfName');
+      const laqabEl = document.getElementById('shajraProfLaqab');
+      const idEl = document.getElementById('shajraProfId');
+      const bodyEl = document.getElementById('shajraProfBody');
+      const pathBtn = document.getElementById('shajraProfPathBtn');
+      const isLinked = shajraLastGraph && shajraLastGraph.nodeIds && shajraLastGraph.nodeIds.has(shaykhId);
+
+      if (nameEl) nameEl.textContent = s.fullName || '';
+      if (laqabEl) laqabEl.textContent = isMeaningfulBioValue_(s.laqab) ? s.laqab : '';
+      if (idEl) idEl.textContent = s.shaykhId || '';
+      if (pathBtn) pathBtn.classList.toggle('hidden', !isLinked);
+
+      const rels = heritagePublicData.shajraRelations || [];
+      const upstream = rels.filter(function (r) { return r.toShaykhId === shaykhId && shaykhMap[r.fromShaykhId]; })
+        .map(function (r) { return { shaykh: shaykhMap[r.fromShaykhId], relationType: r.relationType }; });
+      const downstream = rels.filter(function (r) { return r.fromShaykhId === shaykhId && shaykhMap[r.toShaykhId]; })
+        .map(function (r) { return { shaykh: shaykhMap[r.toShaykhId], relationType: r.relationType }; });
+
+      const rIds = Array.isArray(s.refIds) ? s.refIds : [];
+      const refs = rIds.map(function (rid) { return refMap[rid]; }).filter(Boolean);
+      const linkedIds = Array.isArray(s.linkedBookIds) ? s.linkedBookIds : [];
+      const pool = (typeof publicBooks !== 'undefined' ? publicBooks : []).concat(
+        typeof qalmiBooks !== 'undefined' ? qalmiBooks : [],
+        typeof nonSilsilaBooks !== 'undefined' ? nonSilsilaBooks : []
+      );
+      const linkedBooks = pool.filter(function (b) {
+        return linkedIds.indexOf(b.bookId || b.id || '') !== -1;
+      });
+
+      if (bodyEl) {
+        bodyEl.innerHTML = buildDynamicBiographyHtml_(s, {
+          showHeader: false,
+          upstream: upstream,
+          downstream: downstream,
+          linkedBooks: linkedBooks,
+          references: refs,
+          onSelectShaykhFn: 'openShajraNodeProfile'
+        });
+      }
+
+      const panel = document.getElementById('shajraProfilePanel');
+      if (panel) panel.classList.add('open');
+    }
+
+    function closeShajraProfilePanel() {
+      const panel = document.getElementById('shajraProfilePanel');
+      if (panel) panel.classList.remove('open');
+      if (shajraSavedView) {
+        shajraPanX = shajraSavedView.panX;
+        shajraPanY = shajraSavedView.panY;
+        shajraZoom = shajraSavedView.zoom;
+        applyShajraTransform_();
+      }
+    }
+
+    function openFullProfileFromShajra() {
+      if (shajraSelectedId && typeof openShaykhProfile === 'function') {
+        openShaykhProfile(shajraSelectedId);
+      }
+    }
+
+    function highlightShajraSelectedPath() {
+      if (!shajraSelectedId || !shajraLastGraph) return;
+      const hi = new Set([shajraSelectedId]);
+      const qUp = [shajraSelectedId];
+      while (qUp.length) {
+        const cur = qUp.shift();
+        (shajraLastGraph.inEdges[cur] || []).forEach(function (r) {
+          if (!hi.has(r.fromShaykhId)) {
+            hi.add(r.fromShaykhId);
+            qUp.push(r.fromShaykhId);
+          }
+        });
+      }
+      Object.keys(shajraLastGraph.activeConvGroups || {}).forEach(function (tId) {
+        const srcs = shajraLastGraph.activeConvGroups[tId] || [];
+        if (srcs.some(function (sid) { return hi.has(sid); })) {
+          shajraCollapsedConverging.delete(tId);
+        }
+      });
+      shajraHighlightedIds = hi;
+      renderShajraView(true);
+    }
+
+    function printShajraTree() {
+      closeShajraProfilePanel();
+      document.body.classList.add('printing-shajra');
+      window.print();
+      setTimeout(function () { document.body.classList.remove('printing-shajra'); }, 400);
     }
 
     function switchHeritageAdminTab(sub) {
@@ -2296,7 +3757,7 @@
     function renderHomeThematicCollections() {
       const wrap = document.getElementById('homeThematicCollections');
       if (!wrap) return;
-      const books = (typeof allBooks !== 'undefined' && Array.isArray(allBooks)) ? allBooks : [];
+      const books = ((typeof allBooks !== 'undefined' && Array.isArray(allBooks)) ? allBooks : []).concat(publicBooks, qalmiBooks, nonSilsilaBooks);
       wrap.innerHTML = THEMATIC_COLLECTIONS_.map(function (c) {
         let cntText = c.desc;
         if (c.key === 'قلمی') {
@@ -2932,3 +4393,11 @@
         .withFailureHandler(function (err) { showToast((err && err.message) || 'خرابی پیش آئی۔'); })
         .adminSaveMalfuz(sessionToken, payload);
     }
+
+    window.shajraResizeBound_ = true;
+    window.addEventListener('resize', function () {
+      const tab = document.getElementById('tab-shajra');
+      if (tab && !tab.classList.contains('hidden') && typeof renderShajraView === 'function') {
+        renderShajraView(true);
+      }
+    });

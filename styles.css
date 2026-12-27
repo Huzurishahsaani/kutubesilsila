@@ -1639,135 +1639,457 @@
     }
 
     /* Shajra-e-Tariqat Interactive Canvas */
-    .shajra-toolbar {
+    /* ===== SHAJRA-E-TARIQAT INTERACTIVE DYNAMIC DAG TREE ===== */
+        /* ==================== SHAJRA BRANCHING TREE (V2 RESPONSIVE) ==================== */
+    .shajra-page-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .shajra-order-banner { order: 1; margin-bottom: 0 !important; padding: 14px 18px; }
+    .shajra-order-filters { order: 2; }
+    .shajra-order-controls { order: 3; }
+    .shajra-order-graph { order: 4; }
+    .shajra-order-unlinked { order: 5; }
+
+    .shajra-banner-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
-      padding: 12px 16px;
     }
-    .shajra-filter-group,
-    .shajra-zoom-controls {
+    .shajra-banner-sub {
+      color: var(--text-muted);
+      margin: 4px 0 0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .shajra-banner-meta {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .shajra-stage-wrap {
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      min-height: 260px;
-      padding: 20px;
-    }
-    .shajra-canvas {
-      transform-origin: top right;
-      transition: transform 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .shajra-canvas.shajra-horizontal {
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      width: max-content;
-    }
-    .shajra-edge-card {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 260px;
-    }
-    .shajra-node-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--accent-gold);
-      border-radius: 10px;
-      padding: 10px 14px;
-      color: var(--text-main);
-      font-family: var(--font-urdu);
-      font-size: 17px;
-      cursor: pointer;
-      text-align: center;
-      min-width: 140px;
-    }
-    .shajra-node-btn:hover {
-      border-color: var(--primary);
-      background: var(--bg-muted);
-    }
-    .shajra-connector {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--accent-gold);
-      min-width: 90px;
-    }
-    .rel-badge {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      border: 1px solid var(--accent-gold);
-      background: var(--bg-card);
+    .shajra-stats-pill {
+      font-size: 12.5px;
       color: var(--primary);
+      font-weight: 600;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
     }
-    [data-theme="dark"] .rel-badge { color: var(--accent-gold); }
-
-    /* Admin Heritage Editors */
-    .hadm-grid {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    .hadm-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 460px;
-      overflow-y: auto;
-    }
-    .hadm-item {
+    .shajra-filter-bar,
+    .shajra-controls-bar {
+      margin-bottom: 0;
       padding: 10px 12px;
+    }
+    .shajra-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .shajra-search-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--bg-main);
-      cursor: pointer;
-      text-align: right;
-    }
-    .hadm-item:hover { border-color: var(--accent-gold); }
-    .hadm-row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .heritage-preview-box {
-      margin-top: 12px;
-      padding: 14px;
-      border: 1px dashed var(--accent-gold);
-      border-radius: 10px;
-      background: var(--bg-main);
-    }
-
-    /* Mobile View Mode overrides for Heritage Modules */
-    html[data-effective-view="mobile"] .intro-layout,
-    html[data-effective-view="mobile"] .hadm-grid,
-    html[data-effective-view="mobile"] .hadm-row2,
-    html[data-effective-view="mobile"] .elder-grid {
-      grid-template-columns: 1fr;
-    }
-    html[data-effective-view="mobile"] .shajra-edge-card {
-      flex-direction: column;
+      padding: 5px 10px;
+      flex: 1 1 220px;
       min-width: 0;
     }
+    .shajra-search-wrap input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-urdu);
+      font-size: 15px;
+      width: 100%;
+      min-width: 0;
+    }
+    .shajra-select {
+      flex: 0 1 240px;
+      min-width: 180px;
+      max-width: 100%;
+    }
+    .shajra-zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .shajra-workspace-card {
+      padding: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      border: 1.5px solid var(--border);
+    }
+    .shajra-workspace {
+      display: flex;
+      position: relative;
+      height: 68vh;
+      min-height: 460px;
+      max-height: 820px;
+      direction: rtl;
+    }
+    .shajra-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      direction: ltr;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(var(--border) 0.9px, transparent 0.9px);
+      background-size: 22px 22px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .shajra-viewport.dragging { cursor: grabbing; }
+    .shajra-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      direction: ltr;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .shajra-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      display: block;
+    }
+    .shajra-nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .shajra-node {
+      position: absolute;
+      direction: rtl;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px 13px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      transition: border-color 0.16s, background 0.16s, opacity 0.16s;
+    }
+    .shajra-node:hover { border-color: var(--primary); }
+    .shajra-node.is-central {
+      border: 2.5px solid var(--accent-gold);
+      background: var(--bg-muted);
+    }
+    .shajra-node.is-primary {
+      border: 1.8px solid var(--primary);
+    }
+    .shajra-node.is-chain {
+      border: 1.5px solid var(--accent-gold);
+      background: var(--bg-card);
+    }
+    .shajra-node.is-group-summary {
+      border: 2px dashed var(--accent-gold);
+      background: var(--bg-muted);
+    }
+    .shajra-node.is-search-hit {
+      border: 2.5px solid var(--primary);
+      outline: 3px solid var(--accent-gold);
+    }
+    .shajra-node.is-path-hi {
+      border: 2.4px solid var(--primary);
+      background: var(--bg-muted);
+    }
+    .shajra-node.is-dimmed { opacity: 0.28; }
+    .shajra-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .shajra-rel-pill {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--accent-gold);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      line-height: 1.5;
+      white-space: nowrap;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shajra-rel-pill.is-bayat {
+      border-color: var(--primary);
+      border-style: dashed;
+    }
+    .shajra-id-tag {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      color: var(--text-muted);
+      direction: ltr;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .shajra-node-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.7;
+      margin: 1px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .shajra-node.is-central .shajra-node-name {
+      color: var(--text-main);
+      font-size: 17.5px;
+    }
+    .shajra-node-laqab {
+      font-size: 12.5px;
+      color: var(--accent-gold);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .shajra-node-bio {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .shajra-node-foot {
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .shajra-branch-btn {
+      position: absolute;
+      bottom: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: var(--primary);
+      color: #FFFCF5;
+      border: 1.5px solid var(--bg-card);
+      border-radius: 99px;
+      padding: 0 9px;
+      height: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .shajra-branch-btn:hover { background: var(--accent-gold); color: #171D1A; }
+    .shajra-branch-btn-top {
+      bottom: auto;
+      top: -13px;
+      background: var(--accent-gold);
+      color: #171D1A;
+      font-family: var(--font-urdu);
+      font-size: 12px;
+      padding: 0 10px;
+    }
+    .shajra-legend {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      left: 8px;
+      width: fit-content;
+      max-width: calc(100% - 16px);
+      z-index: 12;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .shajra-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .shajra-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .shajra-swatch-central { background: var(--bg-muted); border: 2px solid var(--accent-gold); }
+    .shajra-swatch-primary { background: var(--bg-card); border: 2px solid var(--primary); }
+    .shajra-swatch-bayat { background: var(--bg-card); border: 1.8px dashed var(--primary); }
+    .shajra-profile-panel {
+      width: 360px;
+      max-width: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 25;
+      direction: rtl;
+    }
+    .shajra-profile-panel.open { display: flex; }
+    .shajra-profile-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--accent-gold);
+      padding-bottom: 8px;
+    }
+    .shajra-prof-title { margin: 0; font-size: 19px; color: var(--primary); line-height: 1.7; }
+    .shajra-prof-laqab { font-size: 13.5px; color: var(--accent-gold); }
+    .shajra-profile-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .shajra-profile-body { display: flex; flex-direction: column; gap: 8px; }
+    .shajra-prof-sec {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+    .shajra-prof-sec h4 { margin: 0 0 3px; font-size: 14px; color: var(--primary); }
+    .shajra-prof-sec p { margin: 0; font-size: 14px; color: var(--text-main); white-space: pre-line; line-height: 1.8; }
+    .shajra-ref-chip {
+      display: inline-block;
+      font-size: 12.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-gold);
+      background: var(--bg-muted);
+      margin: 2px 0 2px 5px;
+    }
+    .shajra-unlinked-wrap { padding: 12px 14px; }
+    .shajra-unlinked-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .shajra-unlinked-title { color: var(--primary); font-size: 16.5px; display: block; line-height: 1.65; }
+    .shajra-unlinked-sub { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .shajra-unlinked-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 9px;
+    }
+    .shajra-unlinked-card {
+      border: 1px dashed var(--border);
+      background: var(--bg-main);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-family: var(--font-urdu);
+      color: var(--text-main);
+      text-align: right;
+      font-size: 14.5px;
+      line-height: 1.65;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .shajra-unlinked-card:hover { border-color: var(--accent-gold); background: var(--bg-muted); }
+    .shajra-unlinked-card.is-search-hit { border: 2px solid var(--primary); outline: 2px solid var(--accent-gold); }
 
-  
+    /* Dedicated Mobile Ordering & Compact Spacing */
+    html[data-effective-view="mobile"] .shajra-page-flow { gap: 8px; }
+    html[data-effective-view="mobile"] .shajra-order-banner { order: 1; padding: 10px 12px; }
+    html[data-effective-view="mobile"] .shajra-order-filters { order: 2; padding: 8px 10px; }
+    html[data-effective-view="mobile"] .shajra-order-graph { order: 3; }
+    html[data-effective-view="mobile"] .shajra-order-unlinked { order: 4; padding: 10px 12px; }
+    html[data-effective-view="mobile"] .shajra-order-controls { order: 5; padding: 8px 10px; }
+    html[data-effective-view="mobile"] .shajra-banner-sub { font-size: 13.5px; }
+    html[data-effective-view="mobile"] .shajra-select { flex: 1 1 100%; min-width: 0; }
+    html[data-effective-view="mobile"] .shajra-workspace { height: 58vh; min-height: 410px; max-height: 580px; }
+    html[data-effective-view="mobile"] .shajra-zoom-controls { justify-content: center; gap: 5px; }
+    html[data-effective-view="mobile"] .shajra-zoom-controls .btn { padding: 5px 8px; font-size: 13px; min-height: 34px; }
+    html[data-effective-view="mobile"] .shajra-legend-hint { display: none; }
+    html[data-effective-view="mobile"] .shajra-legend { font-size: 11px; gap: 7px; padding: 3px 8px; }
+    html[data-effective-view="mobile"] .shajra-unlinked-grid { grid-template-columns: 1fr; }
+    html[data-effective-view="mobile"] .shajra-profile-panel {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      z-index: 950;
+      border-right: none;
+    }
+
+    @media (max-width: 768px) {
+      .shajra-page-flow { gap: 8px; }
+      .shajra-order-banner { order: 1; padding: 10px 12px; }
+      .shajra-order-filters { order: 2; padding: 8px 10px; }
+      .shajra-order-graph { order: 3; }
+      .shajra-order-unlinked { order: 4; padding: 10px 12px; }
+      .shajra-order-controls { order: 5; padding: 8px 10px; }
+      .shajra-banner-sub { font-size: 13.5px; }
+      .shajra-select { flex: 1 1 100%; min-width: 0; }
+      .shajra-workspace { height: 58vh; min-height: 410px; max-height: 580px; }
+      .shajra-zoom-controls { justify-content: center; gap: 5px; }
+      .shajra-zoom-controls .btn { padding: 5px 8px; font-size: 13px; min-height: 34px; }
+      .shajra-legend-hint { display: none; }
+      .shajra-legend { font-size: 11px; gap: 7px; padding: 3px 8px; }
+      .shajra-unlinked-grid { grid-template-columns: 1fr; }
+      .shajra-profile-panel {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        z-index: 950;
+        border-right: none;
+      }
+    }
+
+    @media print {
+      body.printing-shajra header,
+      body.printing-shajra nav,
+      body.printing-shajra .mobile-bottom-nav,
+      body.printing-shajra .notice-bar,
+      body.printing-shajra .shajra-no-print,
+      body.printing-shajra .shajra-profile-panel,
+      body.printing-shajra .shajra-unlinked-wrap { display: none !important; }
+      body.printing-shajra,
+      body.printing-shajra .shajra-workspace-card,
+      body.printing-shajra .shajra-viewport,
+      body.printing-shajra .shajra-node {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        box-shadow: none !important;
+      }
+      body.printing-shajra .shajra-workspace { height: auto !important; max-height: none !important; overflow: visible !important; }
+      body.printing-shajra .shajra-viewport { overflow: visible !important; }
+      body.printing-shajra .shajra-world { position: static !important; transform: scale(0.68) !important; transform-origin: top left !important; }
+    }
+
 /* ==================== MASTER ARCHIVE & CATALOG STYLES (V2) ==================== */
 .font-arabic { font-family: 'Noto Naskh Arabic', 'Jameel Noori Nastaleeq', serif; line-height: 2.0; }
 .font-latin { font-family: 'Inter', system-ui, -apple-system, sans-serif; direction: ltr; unicode-bidi: isolate; }
@@ -1924,3 +2246,306 @@ html[data-effective-view="mobile"] .thematic-grid { grid-template-columns: repea
     html[data-effective-view="mobile"] #tab-account {
       padding-bottom: 24px;
     }
+
+
+/* Optional collapsible biography fields in Admin Mashayikh Editor */
+.optional-bio-group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft, #FAF6EE);
+  padding: 10px 14px;
+  margin: 10px 0 14px 0;
+}
+.optional-bio-group > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 16px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.optional-bio-group > summary::-webkit-details-marker {
+  display: none;
+}
+.optional-bio-group > summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--accent, #A9874F);
+  margin-right: 8px;
+}
+.optional-bio-group[open] > summary::after {
+  content: '−';
+}
+.optional-bio-body {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+
+/* ===== NAME-BASED BRANCHING TREE (SHAJRA V3) ===== */
+.shajra-swatch-spiritual {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 2.5px dashed #2D6A56 !important;
+  height: 0 !important;
+  width: 16px !important;
+  border-radius: 0 !important;
+}
+.shajra-name-node {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--card, #FFFCF5);
+  border: 1.5px solid var(--border, #DED3BD);
+  border-radius: 9px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  direction: rtl;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  user-select: none;
+  z-index: 2;
+}
+.shajra-name-node:hover,
+.shajra-name-node:focus-visible {
+  border-color: var(--primary, #245744);
+  background: var(--surface-soft, #FAF6EE);
+  outline: none;
+  z-index: 5;
+}
+.shajra-name-node .sn-name {
+  font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif;
+  font-size: 14.5px;
+  line-height: 1.75;
+  font-weight: 700;
+  color: var(--text, #342E26);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
+}
+.shajra-name-node.is-central {
+  background: var(--card, #FFFCF5);
+  border: 2.2px solid var(--primary, #245744);
+  box-shadow: inset 0 0 0 2px rgba(169, 135, 79, 0.35);
+  z-index: 4;
+}
+.shajra-name-node.is-central .sn-name {
+  color: var(--primary-dark, #183D32);
+  font-size: 16px;
+}
+[data-theme="dark"] .shajra-name-node.is-central .sn-name {
+  color: var(--accent, #D4B475);
+}
+.shajra-name-node.is-summary {
+  background: var(--surface-soft, #FAF6EE);
+  border: 1.5px dashed var(--accent, #A9874F);
+}
+.shajra-name-node.is-summary .sn-name {
+  color: var(--primary, #245744);
+  font-size: 15px;
+}
+.shajra-name-node.is-highlighted {
+  border-color: var(--accent, #A9874F);
+  border-width: 2.2px;
+  background: rgba(169, 135, 79, 0.12);
+  z-index: 6;
+}
+.shajra-name-node.is-search-match {
+  border-color: var(--primary, #245744);
+  border-width: 2.4px;
+  box-shadow: 0 0 0 3px rgba(36, 87, 68, 0.2);
+  z-index: 7;
+}
+.shajra-name-node.is-dimmed {
+  opacity: 0.28;
+}
+.shajra-node-toggle-dot {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary, #245744);
+  background: var(--card, #FFFCF5);
+  color: var(--primary, #245744);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 8;
+}
+.shajra-node-toggle-dot:hover {
+  background: var(--primary, #245744);
+  color: #FFFCF5;
+}
+.shajra-unlinked-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+.shajra-unlinked-name-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card, #FFFCF5);
+  border: 1.5px solid var(--border, #DED3BD);
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text, #342E26);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.shajra-unlinked-name-node:hover,
+.shajra-unlinked-name-node.is-search-match {
+  border-color: var(--primary, #245744);
+  background: var(--surface-soft, #FAF6EE);
+}
+@media (max-width: 768px) {
+  .shajra-name-node .sn-name {
+    font-size: 13.5px;
+    line-height: 1.68;
+  }
+  .shajra-name-node.is-central .sn-name {
+    font-size: 14.5px;
+  }
+  .shajra-viewport {
+    min-height: 460px;
+    height: 68vh;
+  }
+}
+
+/* ===== DYNAMIC BIOGRAPHY PRESENTATION ENGINE ===== */
+.dyn-bio-wrap {
+  direction: rtl;
+  color: var(--text, #342E26);
+  line-height: 1.95;
+}
+.dyn-bio-header {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid var(--border, #DED3BD);
+}
+.dyn-bio-title {
+  margin: 0;
+  font-size: 26px;
+  color: var(--primary, #245744);
+  line-height: 1.45;
+}
+.dyn-bio-laqab {
+  margin-top: 4px;
+  font-size: 17px;
+  color: var(--accent, #A9874F);
+  font-weight: 700;
+}
+.dyn-bio-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: var(--surface-soft, #FAF6EE);
+  border: 1px solid var(--border, #DED3BD);
+  border-right: 3px solid var(--accent, #A9874F);
+  border-radius: 8px;
+  font-size: 15.5px;
+}
+.dyn-bio-tl-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.dyn-bio-tl-lbl {
+  color: var(--primary, #245744);
+  font-weight: 700;
+}
+.dyn-bio-lead {
+  font-size: 18px;
+  line-height: 2;
+  color: var(--text, #342E26);
+  margin: 0 0 18px 0;
+  padding: 12px 16px;
+  background: var(--surface-soft, #FAF6EE);
+  border-radius: 8px;
+  border-right: 3px solid var(--primary, #245744);
+}
+.dyn-bio-section {
+  margin: 0 0 18px 0;
+}
+.dyn-bio-sec-title {
+  margin: 0 0 8px 0;
+  font-size: 18.5px;
+  color: var(--primary, #245744);
+  border-bottom: 1px dashed var(--border, #DED3BD);
+  padding-bottom: 4px;
+}
+.dyn-bio-para {
+  margin: 0 0 10px 0;
+  font-size: 17px;
+  text-align: justify;
+}
+.dyn-bio-para:last-child {
+  margin-bottom: 0;
+}
+.dyn-bio-quote {
+  margin: 18px 0;
+  padding: 14px 18px;
+  background: var(--surface-soft, #FAF6EE);
+  border: 1px solid var(--border, #DED3BD);
+  border-right: 3.5px solid var(--accent, #A9874F);
+  border-radius: 8px;
+}
+.dyn-bio-quote-head {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent, #A9874F);
+  margin-bottom: 6px;
+}
+.dyn-bio-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.dyn-bio-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--surface-soft, #FAF6EE);
+  border: 1px solid var(--border, #DED3BD);
+  border-radius: 18px;
+  font-size: 15.5px;
+  color: var(--text, #342E26);
+}
+.dyn-bio-lineage-group {
+  margin-bottom: 10px;
+}
+.dyn-bio-lineage-lbl {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-muted, #6B6256);
+  margin-bottom: 6px;
+}
+.dyn-bio-refs-list {
+  margin: 6px 0 0 0;
+  padding-right: 20px;
+  font-size: 15.5px;
+  color: var(--text-muted, #6B6256);
+}
+.dyn-bio-refs-list li {
+  margin-bottom: 4px;
+}

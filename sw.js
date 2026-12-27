@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khk-library-v9';
+const CACHE_NAME = 'khk-library-v11';
 const STATIC_ASSETS = [
   './',
   './index.html',
